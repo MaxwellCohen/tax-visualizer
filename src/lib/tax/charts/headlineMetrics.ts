@@ -27,12 +27,14 @@ export function totalModeledTaxes(
 ): number {
   if (!calculatedConfig?.length) return 0;
   const federalIncomeTax = configAmount(calculatedConfig, "federalIncomeTax");
-  // Withholding headlines compare against federal W-4 withholding, so state tax stays out.
-  if (scope === "incomeOnly") return federalIncomeTax;
+  const niit = configAmount(calculatedConfig, "netInvestmentIncomeTax");
+  // Withholding headlines compare against federal W-4 withholding, so state/payroll stay out.
+  // NIIT is included: it is a federal liability that year-end balance should reflect.
+  if (scope === "incomeOnly") return federalIncomeTax + niit;
   return (
     federalIncomeTax +
     configAmount(calculatedConfig, "stateIncomeTax") +
-    configAmount(calculatedConfig, "netInvestmentIncomeTax") +
+    niit +
     configAmount(calculatedConfig, "payrollTax") +
     configAmount(calculatedConfig, "selfEmploymentTax")
   );
@@ -82,9 +84,14 @@ export function headlineMetricsFromCalculatedConfig(
   }
   if (taxScope === "allTaxes" && configAmount(calculatedConfig, "totalIncome") > 0) {
     const wageMarginal = calculatedConfig.find((c) => c.id === "wageMarginalRate");
+    const seMarginal = calculatedConfig.find((c) => c.id === "selfEmploymentMarginalRate");
     const ordinaryMarginal = calculatedConfig.find((c) => c.id === "ordinaryMarginalRate");
     const marginal =
-      wageMarginal && wageMarginal.computedValue > 0 ? wageMarginal : ordinaryMarginal;
+      wageMarginal && wageMarginal.computedValue > 0
+        ? wageMarginal
+        : seMarginal && seMarginal.computedValue > 0
+          ? seMarginal
+          : ordinaryMarginal;
     if (marginal) {
       metrics.push({
         label: marginal.labels.summary ?? marginal.labels.default,

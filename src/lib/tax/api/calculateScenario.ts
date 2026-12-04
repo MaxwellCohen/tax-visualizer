@@ -23,6 +23,8 @@ export type ScenarioSummary = {
   stateIncomeTax: number;
   /** Form 8960-style 3.8% surtax. Included in totalTax and take-home; not in federalIncomeTax. */
   netInvestmentIncomeTax: number;
+  /** Net capital loss beyond this year's ordinary-income offset; enter as next year's `lossCarryforward`. */
+  unusedCapitalLoss: number;
   stateTaxableIncome: number;
   payrollTaxes: {
     socialSecurity: number;
@@ -48,6 +50,11 @@ export type ScenarioSummary = {
      * Social Security / Medicare / Additional Medicare). 0 when there are no W-2 wages.
      */
     wageMarginalRate: number;
+    /**
+     * Combined tax on the next dollar of spouse-1 self-employment income (federal ordinary + state
+     * + SECA on 92.35% of that dollar). 0 when there is no self-employment income.
+     */
+    selfEmploymentMarginalRate: number;
   };
   /** Relative app link with readable query params that reproduces this scenario. */
   shareUrl: string;
@@ -107,6 +114,7 @@ function summarizeScenario(input: ScenarioInput): ScenarioSummary {
     federalCreditsApplied: round2(v("federalTaxCreditsApplied")),
     stateIncomeTax: round2(stateIncomeTax),
     netInvestmentIncomeTax: round2(netInvestmentIncomeTax),
+    unusedCapitalLoss: round2(v("unusedCapitalLoss")),
     stateTaxableIncome: round2(v("stateTaxableIncome")),
     payrollTaxes: {
       socialSecurity: round2(socialSecurity),
@@ -123,6 +131,7 @@ function summarizeScenario(input: ScenarioInput): ScenarioSummary {
       federalBracketRoom: v("ordinaryBracketRoom") > 0 ? round2(v("ordinaryBracketRoom")) : null,
       stateMarginalRate: round4(v("stateMarginalRate")),
       wageMarginalRate: round4(v("wageMarginalRate")),
+      selfEmploymentMarginalRate: round4(v("selfEmploymentMarginalRate")),
     },
     shareUrl: scenarioShareUrl(input),
     warnings,

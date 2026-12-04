@@ -8,6 +8,7 @@ import {
   ordinaryMarginalFromContext,
   unusedStateDeductions,
   wageMarginalFromContext,
+  selfEmploymentMarginalFromContext,
 } from "~/lib/tax/calc/marginalRate";
 import { scheduleFor } from "~/lib/tax/calc/stateIncomeTax";
 import { getTaxYearConfig } from "~/lib/tax/data/accessors.impl";
@@ -113,5 +114,23 @@ describe("wageMarginalFromContext", () => {
       ordinaryMarginalFromContext(context).rate + 0.0145 + 0.009,
       5,
     );
+  });
+});
+
+describe("selfEmploymentMarginalFromContext", () => {
+  it("adds SECA on 92.35% of the next dollar to the federal ordinary rate", () => {
+    const context = scenario("single", [
+      { kind: "income-ordinary-selfEmployment-selfEmployment-spouse1", amount: 50_000 },
+    ]);
+    const factor = 0.9235;
+    expect(selfEmploymentMarginalFromContext(context)).toBeCloseTo(
+      ordinaryMarginalFromContext(context).rate + 0.124 * factor + 0.029 * factor,
+      5,
+    );
+  });
+
+  it("is zero when there is no self-employment income", () => {
+    const context = scenario("single", [{ kind: "income-ordinary-wages-spouse1", amount: 90_000 }]);
+    expect(selfEmploymentMarginalFromContext(context)).toBe(0);
   });
 });

@@ -137,7 +137,7 @@ export function makeDeductionAmountNodesConfig(_taxData: TaxYearConfig, _filingS
     ];
 }
 
-/** Mekko vertical slices before federal brackets: deferrals, SE adjustment, deduction shield. */
+/** Mekko vertical slices before federal brackets: deferrals, SE adjustment, deduction shield, QBI. */
 export function makeMekkoSliceNodesConfig(_taxData: TaxYearConfig, _filingStatus: FilingStatus): ConfigItem[] {
     return [
         {
@@ -178,6 +178,21 @@ export function makeMekkoSliceNodesConfig(_taxData: TaxYearConfig, _filingStatus
                 context.metrics.useItemizedDeductions
                     ? context.itemizedDeductions
                     : context.standardDeduction,
+        },
+        {
+            id: "mekkoQualifiedBusinessIncomeDeduction",
+            chartRole: "deduction",
+            chartStyle: { fill: "var(--color-sankey-link-keep)", stroke: "var(--color-sankey-link-keep)" },
+            labels: {
+                default: "Qualified business income deduction",
+                compact: "QBI deduction",
+            },
+            description: "Simplified §199A deduction shielded from ordinary taxable income",
+            mekko: {
+                row: 4,
+            },
+            calculate: (_inputs, _taxData, _filingStatus, context) =>
+                context.qualifiedBusinessIncomeDeduction,
         },
         {
             id: "mekkoPayrollTaxFromShield",

@@ -61,7 +61,7 @@ function bandTitle(args: { label: string; chartRole: ChartRole; total: number; k
     return `${args.label}: ${money.format(args.total)} wage Social Security & Medicare.`;
   }
   if (args.chartRole === "deduction") {
-    return `${args.label}: ${money.format(args.total)} shielded by standard or itemized deduction.`;
+    return `${args.label}: ${money.format(args.total)} shielded from ordinary taxable income.`;
   }
   return `${args.label}: federal tax ${money.format(args.tax)}; ${money.format(args.keep)} remains before payroll tax.`;
 }

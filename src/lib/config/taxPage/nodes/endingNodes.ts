@@ -3,6 +3,7 @@ import {
   ordinaryMarginalFromContext,
   stateMarginalFromContext,
   wageMarginalFromContext,
+  selfEmploymentMarginalFromContext,
 } from "~/lib/tax/calc/marginalRate";
 import type { FilingStatus, TaxYearConfig } from "~/lib/tax/data/types";
 import type { ConfigItem } from "../types";
@@ -109,7 +110,8 @@ export function makeEndingNodesConfig(_taxData: TaxYearConfig, _filingStatus: Fi
             id: "unusedCapitalLoss",
             chartRole: "deduction",
             labels: { default: "Unused capital loss", compact: "Unused loss", summary: "Unused capital loss" },
-            description: "Net capital loss beyond this year's ordinary-income offset. Carryforwards are not modeled.",
+            description:
+                "Net capital loss beyond this year's ordinary-income offset. Enter this amount as next year's prior-year capital loss carryforward to continue the Schedule D chain.",
             calculate: (_inputs, _taxData, _filingStatus, context) => context.metrics.income.unusedCapitalLoss,
             summary: {
                 displayOrder: 2.6,
@@ -193,6 +195,20 @@ export function makeEndingNodesConfig(_taxData: TaxYearConfig, _filingStatus: Fi
             calculate: (_inputs, _taxData, _filingStatus, context) => wageMarginalFromContext(context),
             summary: {
                 displayOrder: 7.4,
+                format: "percent",
+                hideWhenZero: true,
+            },
+        },
+        {
+            id: "selfEmploymentMarginalRate",
+            chartRole: "rate",
+            labels: { default: "Next 1099 dollar", compact: "Next 1099 $", summary: "Next 1099 dollar" },
+            description:
+                "Combined tax on the next dollar of spouse-1 self-employment income: federal ordinary income tax, state income tax, and SECA on 92.35¢ of that dollar (Social Security while under the wage base, Medicare, and Additional Medicare when already over the threshold). Hidden when there is no self-employment income.",
+            calculate: (_inputs, _taxData, _filingStatus, context) =>
+                selfEmploymentMarginalFromContext(context),
+            summary: {
+                displayOrder: 7.5,
                 format: "percent",
                 hideWhenZero: true,
             },

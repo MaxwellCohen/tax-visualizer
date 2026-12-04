@@ -39,6 +39,13 @@ export type YearValues = {
   niitThreshold: Record<FilingStatus, number>;
   /** MAGI phaseout start for the child tax credit and credit for other dependents. */
   childTaxCreditPhaseout: Record<FilingStatus, number>;
+  /** Form 8880 saver's credit AGI rate tiers and contribution limit. */
+  saversCreditPhaseout: {
+    rate50UpTo: Record<FilingStatus, number>;
+    rate20UpTo: Record<FilingStatus, number>;
+    rate10UpTo: Record<FilingStatus, number>;
+    contributionLimit: Record<FilingStatus, number>;
+  };
 };
 
 export type ValidationContext = {
