@@ -38,6 +38,25 @@ function sankeyLabelLines(node: ChartNode): {
 
 export function SankeyNodeRects(props: Props) {
   const width = SANKEY_WIDTH;
+  const nodes = () => props.graph.nodes;
+  const focusIndex = () => {
+    const active = props.activeNodeId();
+    if (!active) return 0;
+    const idx = nodes().findIndex((n) => n.id === active);
+    return idx >= 0 ? idx : 0;
+  };
+  const moveFocus = (fromId: string, delta: number, currentTarget: EventTarget | null) => {
+    const list = nodes();
+    const from = list.findIndex((n) => n.id === fromId);
+    if (from < 0 || list.length === 0) return;
+    const next = (from + delta + list.length) % list.length;
+    const nextId = list[next]?.id;
+    if (!nextId) return;
+    props.onNodeHover(nextId);
+    const root = (currentTarget as SVGElement | null)?.ownerSVGElement;
+    const nextRect = root?.querySelector<SVGElement>(`rect[data-node="${CSS.escape(nextId)}"]`);
+    nextRect?.focus();
+  };
   return (
     <For each={props.graph.nodes}>
       {node => {
@@ -52,6 +71,11 @@ export function SankeyNodeRects(props: Props) {
         const dimmed = () => {
           const active = props.highlightedNodes();
           return active !== null && !active.has(node.id);
+        };
+        const tabIndex = () => {
+          const list = nodes();
+          const idx = list.findIndex((n) => n.id === node.id);
+          return idx === focusIndex() ? 0 : -1;
         };
 
         return (
@@ -76,11 +100,21 @@ export function SankeyNodeRects(props: Props) {
               onBlur={() => props.onNodeLeave()}
               onClick={() => props.onNodeHover(node.id)}
               onKeyDown={(e: KeyboardEvent) => {
+                if (e.key === "ArrowRight" || e.key === "ArrowDown") {
+                  e.preventDefault();
+                  moveFocus(node.id, 1, e.currentTarget);
+                  return;
+                }
+                if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
+                  e.preventDefault();
+                  moveFocus(node.id, -1, e.currentTarget);
+                  return;
+                }
                 if (e.key !== "Enter" && e.key !== " ") return;
                 e.preventDefault();
                 props.onNodeHover(node.id);
               }}
-              tabindex={0}
+              tabindex={tabIndex()}
               role="button"
               aria-pressed={props.activeNodeId() === node.id ? "true" : "false"}
               aria-label={lines.title}

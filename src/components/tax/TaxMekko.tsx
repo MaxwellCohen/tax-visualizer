@@ -58,7 +58,7 @@ function MekkoSummary(props: { data: MekkoChartData }) {
             {summary.takeHomeShare ? pct.format(summary.takeHomeShare) : ""}
           </div>
           <div
-            class="flex items-center justify-center bg-chart-pretax text-[10px]"
+            class="flex items-center justify-center bg-chart-pretax text-[10px] text-mekko-segment-label"
             style={{ width: `${summary.pretaxShare * 100}%` }}
             title={`Payroll pre-tax & deductible IRA ${money.format(summary.pretaxTotal)} (${pct.format(summary.pretaxShare)})`}
           >

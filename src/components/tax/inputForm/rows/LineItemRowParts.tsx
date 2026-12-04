@@ -87,6 +87,8 @@ export function LineItemRemoveActionsCell(props: {
   canRemove: boolean;
   onRemove: () => void;
   entity: LineItemRemoveEntity;
+  /** Distinguishes this row for assistive tech, e.g. "W-2 wages, $80,000". */
+  ariaLabelDetail?: string;
 }) {
   const removeTitle = () =>
     props.canRemove
@@ -96,6 +98,11 @@ export function LineItemRemoveActionsCell(props: {
       : props.entity === "source"
         ? "Keep at least one row"
         : "Keep at least one line";
+  const ariaLabel = () => {
+    const detail = props.ariaLabelDetail?.trim();
+    const base = removeTitle();
+    return detail ? `${base}: ${detail}` : base;
+  };
 
   return (
     <td class={taxInputFormTableTdActions}>
@@ -104,6 +111,7 @@ export function LineItemRemoveActionsCell(props: {
         class="rounded-md border border-border px-2.5 py-2 text-xs font-medium text-muted-foreground"
         disabled={!props.canRemove}
         title={removeTitle()}
+        aria-label={ariaLabel()}
         onClick={() => props.onRemove()}
       >
         Remove

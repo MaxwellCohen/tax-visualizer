@@ -12,6 +12,7 @@ import {
 } from "~/components/tax/inputForm/rows/LineItemRowParts";
 import { createLineItemRowState, patchLineItemRow, type LineItemRowType } from "~/components/tax/inputForm/state/lineItemRowState";
 import type { ValidationContext } from "~/lib/config/types";
+import { money } from "~/lib/format/moneyFormat";
 import type { TaxFormData } from "~/lib/tax/form/types";
 import type { TaxYearConfig } from "~/lib/tax/data/types";
 
@@ -140,7 +141,12 @@ export function LineItemSourceRow(props: LineItemSourceRowProps) {
               revalidateAmount(n);
             }}
           />
-          <LineItemRemoveActionsCell canRemove={props.canRemove} onRemove={props.onRemove} entity={props.removeEntity} />
+          <LineItemRemoveActionsCell
+            canRemove={props.canRemove}
+            onRemove={props.onRemove}
+            entity={props.removeEntity}
+            ariaLabelDetail={`${kind()}, ${money.format(amount())}`}
+          />
         </tr>
         <Show when={detailLines()}>
           {(lines) => (

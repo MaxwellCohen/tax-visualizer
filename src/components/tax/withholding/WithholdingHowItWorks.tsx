@@ -1,5 +1,7 @@
 import { createSignal, Show } from "solid-js";
 
+const PANEL_ID = "withholding-how-it-works-panel";
+
 export function WithholdingHowItWorks() {
   const [open, setOpen] = createSignal(false);
 
@@ -13,12 +15,16 @@ export function WithholdingHowItWorks() {
         type="button"
         class="mt-2 text-xs font-medium text-accent underline underline-offset-2"
         aria-expanded={open() ? "true" : "false"}
+        aria-controls={PANEL_ID}
         onClick={() => setOpen(v => !v)}
       >
         {open() ? "Hide calculation details" : "How this is calculated"}
       </button>
       <Show when={open()}>
-        <ul class="mt-2 list-inside list-disc space-y-1 text-xs leading-relaxed text-muted-foreground">
+        <ul
+          id={PANEL_ID}
+          class="mt-2 list-inside list-disc space-y-1 text-xs leading-relaxed text-muted-foreground"
+        >
           <li>
             Annual federal tax comes from the same modeled income-tax liability as the home
             visualizer (post-credit). The 3.8% net investment income tax is not part of this
