@@ -73,8 +73,11 @@ describe("tax evaluation correctness fixes", () => {
     const ctx = evaluateTaxScenario(form.rows, taxData2026(), "single");
     const halfSe = ctx.selfEmploymentTax / 2;
     expect(ctx.selfEmploymentDeduction).toBe(halfSe);
-    // Taxable ordinary = 50000 - halfSe - 16100
-    expect(ctx.taxableIncomeAfterDeductions).toBeCloseTo(50_000 - halfSe - 16_100, 5);
+    // Taxable ordinary = 50000 - halfSe - 16100 - QBI (20% of lesser of QBI and ordinary TI)
+    const beforeQbi = 50_000 - halfSe - 16_100;
+    const qbi = Math.min(0.2 * (50_000 - halfSe), 0.2 * beforeQbi);
+    expect(ctx.qualifiedBusinessIncomeDeduction).toBeCloseTo(qbi, 5);
+    expect(ctx.taxableIncomeAfterDeductions).toBeCloseTo(beforeQbi - qbi, 5);
     // 10% on 12400 + 12% on remainder
     const taxable = ctx.taxableIncomeAfterDeductions;
     const expectedFit = 12_400 * 0.1 + (taxable - 12_400) * 0.12;

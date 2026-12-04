@@ -15,6 +15,8 @@ export type ScenarioSummary = {
   preTaxDeductions: number;
   adjustedGrossIncome: number;
   deduction: { type: "standard" | "itemized"; amount: number };
+  /** Simplified §199A deduction for self-employment income. */
+  qualifiedBusinessIncomeDeduction: number;
   taxableIncome: number;
   federalIncomeTax: number;
   federalCreditsApplied: number;
@@ -98,6 +100,7 @@ function summarizeScenario(input: ScenarioInput): ScenarioSummary {
       type: input.itemize ? "itemized" : "standard",
       amount: round2(v("mekkoDeductionShieldNet")),
     },
+    qualifiedBusinessIncomeDeduction: round2(v("qualifiedBusinessIncomeDeduction")),
     taxableIncome: round2(v("taxableIncome")),
     federalIncomeTax: round2(federalIncomeTax),
     federalCreditsApplied: round2(v("federalTaxCreditsApplied")),

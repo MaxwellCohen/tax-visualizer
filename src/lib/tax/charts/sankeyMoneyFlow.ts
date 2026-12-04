@@ -64,6 +64,8 @@ export type TakeHomeAllocation = {
   ltcg: KeepSliceShares;
   /** Standard / itemized deduction left after payroll that came out of it. */
   deduction: KeepSliceShares;
+  /** §199A QBI deduction dollars (still cash; leave ordinary income on their own ribbon). */
+  qbi: KeepSliceShares;
   halfSe: KeepSliceShares;
 };
 
@@ -79,7 +81,7 @@ const allocationCache = new WeakMap<TaxEvaluationContext, TakeHomeAllocation>();
  * Splits kept dollars so every Sankey ribbon partitions the same money. Payroll beyond the
  * deduction slice comes out of bracket keep (high rate first), then LTCG keep. State income tax
  * then comes out of what is left, and net investment income tax after that: bracket keep, LTCG
- * keep, the kept deduction, and ½ SE.
+ * keep, the kept deduction, QBI, and ½ SE.
  */
 export function takeHomeAllocation(context: TaxEvaluationContext): TakeHomeAllocation {
   const cached = allocationCache.get(context);
@@ -106,6 +108,9 @@ export function takeHomeAllocation(context: TaxEvaluationContext): TakeHomeAlloc
   // Payroll is already settled against the deduction in `split`. State tax, then NIIT, remain.
   const deductionState = takeFrom(split.deductionToTakeHome, stateLeft);
   const deductionNiit = takeFrom(split.deductionToTakeHome - deductionState, niitLeft);
+  const qbiKeep = Math.max(0, context.qualifiedBusinessIncomeDeduction);
+  const qbiState = takeFrom(qbiKeep, stateLeft);
+  const qbiNiit = takeFrom(qbiKeep - qbiState, niitLeft);
   const halfSeState = takeFrom(split.halfSe, stateLeft);
   const halfSeNiit = takeFrom(split.halfSe - halfSeState, niitLeft);
   const allocation: TakeHomeAllocation = {
@@ -116,6 +121,12 @@ export function takeHomeAllocation(context: TaxEvaluationContext): TakeHomeAlloc
       state: deductionState,
       niit: deductionNiit,
       net: split.deductionToTakeHome - deductionState - deductionNiit,
+    },
+    qbi: {
+      payroll: 0,
+      state: qbiState,
+      niit: qbiNiit,
+      net: qbiKeep - qbiState - qbiNiit,
     },
     halfSe: {
       payroll: 0,

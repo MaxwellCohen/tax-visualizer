@@ -117,6 +117,9 @@ function addStaticTopology(topology: Map<string, SankeySettings>): void {
   addTopology(topology, "sankeyHalfSeToTakeHome", {
     links: [{ source: "ordinaryTaxableIncome", target: "takeHomePay", row: 4, col: 2 }],
   });
+  addTopology(topology, "sankeyQbiToTakeHome", {
+    links: [{ source: "ordinaryTaxableIncome", target: "takeHomePay", row: 3.5, col: 2 }],
+  });
   addTopology(topology, "sankeyOrdinaryToStateTax", {
     links: [{ source: "ordinaryTaxableIncome", target: "stateIncomeTax", row: 4.5, col: 2 }],
   });

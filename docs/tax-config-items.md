@@ -189,8 +189,9 @@ Link values for this chain are owned by the `pretaxDeductions` item in `incomeNo
 | sankeyOrdinaryToPayrollTax | — | Y | Y | — | — | — | — |
 | selfEmploymentTax | — | Y | Y | — | — | Y | — |
 | sankeyHalfSeToTakeHome | — | Y | Y | — | — | — | — |
-| sankeyOrdinaryToStateTax | — | Y | Y | — | — | — | State income tax paid out of the kept deduction and ½ self-employment tax when bracket keep is not enough |
-| sankeyOrdinaryToNiit | — | Y | Y | — | — | — | NIIT paid out of the kept deduction and ½ self-employment tax when bracket keep is not enough |
+| sankeyQbiToTakeHome | — | Y | Y | — | — | — | QBI deduction dollars kept after state/NIIT share |
+| sankeyOrdinaryToStateTax | — | Y | Y | — | — | — | State income tax paid out of the kept deduction, QBI, and ½ self-employment tax when bracket keep is not enough |
+| sankeyOrdinaryToNiit | — | Y | Y | — | — | — | NIIT paid out of the kept deduction, QBI, and ½ self-employment tax when bracket keep is not enough |
 
 ---
 
@@ -235,6 +236,7 @@ For each federal **ordinary** bracket index `i` (from `taxData.federalBrackets[f
 | stateIncomeTax | — | Y | — | Y | — | Y | State income tax on federal AGI after the state standard deduction and exemptions (no phaseouts, credits, or local tax) |
 | netInvestmentIncome | — | Y | — | — | — | Y | Short-term gains, long-term gains, and other ordinary income (NIIT base) |
 | capitalLossDeduction | — | Y | — | — | — | Y | Net capital loss deducted from other ordinary income |
+| qualifiedBusinessIncomeDeduction | — | Y | — | — | — | Y | Simplified §199A deduction for self-employment income |
 | unusedCapitalLoss | — | Y | — | — | — | Y | Net capital loss beyond this year's ordinary-income offset |
 | netInvestmentIncomeTax | — | Y | — | Y | — | Y | 3.8% of the lesser of that base and MAGI over the statutory threshold |
 | effectiveTaxRate | — | Y | — | — | — | Y | — |

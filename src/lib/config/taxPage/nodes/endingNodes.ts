@@ -89,6 +89,23 @@ export function makeEndingNodesConfig(_taxData: TaxYearConfig, _filingStatus: Fi
             },
         },
         {
+            id: "qualifiedBusinessIncomeDeduction",
+            chartRole: "deduction",
+            labels: {
+                default: "Qualified business income deduction",
+                compact: "QBI deduction",
+                summary: "QBI deduction",
+            },
+            description:
+                "Simplified §199A deduction: 20% of self-employment income after the deductible half of SE tax, limited to 20% of ordinary taxable income. Specified-service, W-2 wage, and UBIA limitations are not modeled.",
+            calculate: (_inputs, _taxData, _filingStatus, context) => context.qualifiedBusinessIncomeDeduction,
+            summary: {
+                displayOrder: 2.7,
+                format: "currency",
+                hideWhenZero: true,
+            },
+        },
+        {
             id: "unusedCapitalLoss",
             chartRole: "deduction",
             labels: { default: "Unused capital loss", compact: "Unused loss", summary: "Unused capital loss" },

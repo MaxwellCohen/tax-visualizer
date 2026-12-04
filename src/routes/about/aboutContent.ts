@@ -4,7 +4,7 @@ export const MODELED = [
   "Federal ordinary income tax brackets for supported filing statuses and tax years.",
   "Long-term capital gains and qualified dividends using 0% / 15% / 20% bands stacked on ordinary taxable income. Short-term and long-term capital losses (entered as negative amounts) net against gains; a leftover net loss offsets other ordinary income up to $3,000 ($1,500 if married filing separately).",
   "Employee payroll taxes on W-2 wages, including Social Security wage-base limits and Additional Medicare thresholds.",
-  "Self-employment tax on Schedule C–style income, with the deductible half of SE tax.",
+  "Self-employment tax on Schedule C–style income, with the deductible half of SE tax, plus a simplified §199A qualified business income deduction (20% of SE income after that half-SE adjustment, limited to 20% of ordinary taxable income; specified-service / wage / UBIA limits are not modeled).",
   "Nonrefundable federal credits entered by the user (or child/other-dependent defaults), capped against income tax. The child tax credit and credit for other dependents use the MAGI phaseout ($50 per $1,000 over $200,000 / $400,000 joint).",
   "Pre-tax payroll benefits, standard deductions, and a single user-entered itemized deduction amount.",
   "State income tax for all 50 states and DC: state brackets on federal AGI after the state standard deduction and flat personal / dependent exemptions (or exemption credits), plus capped federal-tax deductions where a state allows them.",
@@ -13,7 +13,7 @@ export const MODELED = [
 
 export const OMITTED = [
   "Local and city income taxes, state credits and phaseouts, state-specific income adjustments and itemized deductions, and special regimes such as Washington’s capital gains tax.",
-  "Other credit phaseouts, refundable Additional CTC / earned income tests, AMT, qualified business income (section 199A), and other specialized regimes.",
+  "Other credit phaseouts, refundable Additional CTC / earned income tests, AMT, §199A specified-service / W-2 wage / UBIA limitations, and other specialized regimes.",
   "Employer-side payroll taxes and full W-4 / state withholding worksheets (see the simplified paycheck estimator on Withholding).",
   "Capital-loss carryforwards, collectibles gains, unrecaptured section 1250 gain, and other special capital-gain rates.",
 ];

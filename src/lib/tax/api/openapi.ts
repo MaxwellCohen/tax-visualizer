@@ -120,6 +120,7 @@ export function getOpenApiDocument() {
               type: "object",
               properties: { type: { type: "string", enum: ["standard", "itemized"] }, amount: money },
             },
+            qualifiedBusinessIncomeDeduction: money,
             taxableIncome: money,
             federalIncomeTax: money,
             federalCreditsApplied: money,

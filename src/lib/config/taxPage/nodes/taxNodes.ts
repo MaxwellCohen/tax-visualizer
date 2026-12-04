@@ -48,23 +48,33 @@ export function makeTaxNodesConfig(_taxData: TaxYearConfig, _filingStatus: Filin
             calculate: (_inputs, _taxData, _filingStatus, context) => takeHomeAllocation(context).halfSe.net,
         },
         {
+            id: "sankeyQbiToTakeHome",
+            chartStyle: { fill: "var(--color-sankey-link-keep)", stroke: "var(--color-sankey-link-keep)" },
+            labels: { default: "QBI deduction kept", compact: "QBI kept" },
+            description:
+                "Qualified business income deduction. It is a non-cash tax shield, so the dollars stay in take-home instead of disappearing from the ordinary-income stack.",
+            calculate: (_inputs, _taxData, _filingStatus, context) => takeHomeAllocation(context).qbi.net,
+        },
+        {
             id: "sankeyOrdinaryToStateTax",
             chartStyle: { fill: "var(--color-chart-tax)", stroke: "var(--color-sankey-link-tax)" },
             labels: { default: "Ordinary income to state income tax", compact: "Ordinary → state" },
-            description: "State income tax paid out of the kept deduction and ½ self-employment tax when bracket keep is not enough",
+            description:
+                "State income tax paid out of the kept deduction, QBI, and ½ self-employment tax when bracket keep is not enough",
             calculate: (_inputs, _taxData, _filingStatus, context) => {
                 const allocation = takeHomeAllocation(context);
-                return allocation.deduction.state + allocation.halfSe.state;
+                return allocation.deduction.state + allocation.qbi.state + allocation.halfSe.state;
             },
         },
         {
             id: "sankeyOrdinaryToNiit",
             chartStyle: { fill: "var(--color-chart-tax)", stroke: "var(--color-sankey-link-tax)" },
             labels: { default: "Ordinary income to net investment income tax", compact: "Ordinary → NIIT" },
-            description: "Net investment income tax paid out of the kept deduction and ½ self-employment tax when bracket keep is not enough",
+            description:
+                "Net investment income tax paid out of the kept deduction, QBI, and ½ self-employment tax when bracket keep is not enough",
             calculate: (_inputs, _taxData, _filingStatus, context) => {
                 const allocation = takeHomeAllocation(context);
-                return allocation.deduction.niit + allocation.halfSe.niit;
+                return allocation.deduction.niit + allocation.qbi.niit + allocation.halfSe.niit;
             },
         },
     ];

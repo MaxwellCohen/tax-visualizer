@@ -7,6 +7,7 @@ import type {
 import type { TaxFormRow } from "~/lib/tax/form/types";
 import { childAndOtherDependentCredit } from "~/lib/tax/calc/childTaxCredit";
 import { calculateNetInvestmentIncomeTax } from "~/lib/tax/calc/niit";
+import { qualifiedBusinessIncomeDeduction } from "~/lib/tax/calc/qbi";
 import { buildScenarioMetrics, type ScenarioMetrics } from "~/lib/tax/calc/scenarioMetrics";
 import { calculateStateIncomeTax, type StateIncomeTaxResult } from "~/lib/tax/calc/stateIncomeTax";
 
@@ -46,6 +47,8 @@ export type TaxEvaluationContext = {
   taxableIncomeAfterDeductions: number;
   /** Preferential LTCG included in taxable income after deductions. */
   ltcgTaxableIncome: number;
+  /** Simplified §199A deduction for self-employment income. */
+  qualifiedBusinessIncomeDeduction: number;
   /** Federal taxable income (ordinary taxable + LTCG taxable). */
   totalTaxableIncome: number;
   totalCredits: number;
@@ -274,10 +277,19 @@ export function evaluateTaxScenario(
     ordinaryIncomeAfterPretax + longTermCapGains - selfEmploymentDeduction,
   );
   const deductionApplied = Math.min(chosenDeduction, afterHalfSe);
-  const totalTaxableIncome = afterHalfSe - deductionApplied;
-  const taxableIncomeAfterDeductions = Math.max(0, totalTaxableIncome - longTermCapGains);
-  const ltcgTaxableIncome = totalTaxableIncome - taxableIncomeAfterDeductions;
-  const taxFreeAmount = ordinaryIncomeAfterPretax + longTermCapGains - totalTaxableIncome;
+  const taxableIncomeBeforeQbi = afterHalfSe - deductionApplied;
+  const ordinaryBeforeQbi = Math.max(0, taxableIncomeBeforeQbi - longTermCapGains);
+  const ltcgTaxableIncome = taxableIncomeBeforeQbi - ordinaryBeforeQbi;
+  const qbiDeduction = qualifiedBusinessIncomeDeduction({
+    selfEmploymentIncome: metrics.income.selfEmployment,
+    selfEmploymentDeduction,
+    taxableIncomeBeforeQbi,
+    netCapitalGainInTaxableIncome: ltcgTaxableIncome,
+  });
+  const taxableIncomeAfterDeductions = Math.max(0, ordinaryBeforeQbi - qbiDeduction);
+  const totalTaxableIncome = taxableIncomeAfterDeductions + ltcgTaxableIncome;
+  const taxFreeAmount =
+    ordinaryIncomeAfterPretax + longTermCapGains - taxableIncomeBeforeQbi + qbiDeduction;
   const standardDeduction = metrics.useItemizedDeductions ? 0 : statutoryStandardDeduction;
   const totalDeductions = chosenDeduction;
   const dependentCredits = childAndOtherDependentCredit({
@@ -350,6 +362,7 @@ export function evaluateTaxScenario(
     adjustedGrossIncome: afterHalfSe,
     taxableIncomeAfterDeductions,
     ltcgTaxableIncome,
+    qualifiedBusinessIncomeDeduction: qbiDeduction,
     totalTaxableIncome,
     totalCredits,
     taxBuckets,
