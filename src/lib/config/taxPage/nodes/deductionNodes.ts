@@ -137,7 +137,7 @@ export function makeDeductionAmountNodesConfig(_taxData: TaxYearConfig, _filingS
     ];
 }
 
-/** Mekko vertical slices before federal brackets: deferrals, SE adjustment, deduction shield. */
+/** Mekko vertical slices before federal brackets: deferrals, SE adjustment, deduction shield, QBI. */
 export function makeMekkoSliceNodesConfig(_taxData: TaxYearConfig, _filingStatus: FilingStatus): ConfigItem[] {
     return [
         {
