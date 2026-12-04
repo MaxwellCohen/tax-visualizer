@@ -27,7 +27,7 @@ const wagesOnlyMfj2026: TaxFormData = {
       label: "",
       amount: 0,
     },
-    { type: "setting", id: "useItemizedDeductions", value: false },
+    { type: "setting", id: "useItemizedDeductions", value: "standard" },
     { type: "deduction", id: "3", kind: "deduction-salt-salt", label: "", amount: 0 },
     {
       type: "credit",

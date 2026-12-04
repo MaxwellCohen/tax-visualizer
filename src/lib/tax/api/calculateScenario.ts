@@ -97,7 +97,8 @@ function summarizeScenario(input: ScenarioInput): ScenarioSummary {
     preTaxDeductions: round2(v("pretaxDeductions")),
     adjustedGrossIncome: round2(adjustedGrossIncome),
     deduction: {
-      type: input.itemize ? "itemized" : "standard",
+      // `standard` config value is 0 while itemizing (including auto that chose itemized).
+      type: v("standard") > 0 ? "standard" : "itemized",
       amount: round2(v("mekkoDeductionShieldNet")),
     },
     qualifiedBusinessIncomeDeduction: round2(v("qualifiedBusinessIncomeDeduction")),

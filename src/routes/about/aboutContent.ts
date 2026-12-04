@@ -6,7 +6,7 @@ export const MODELED = [
   "Employee payroll taxes on W-2 wages, including Social Security wage-base limits and Additional Medicare thresholds.",
   "Self-employment tax on Schedule C–style income, with the deductible half of SE tax, plus a simplified §199A qualified business income deduction (20% of SE income after that half-SE adjustment, limited to 20% of ordinary taxable income; specified-service / wage / UBIA limits are not modeled).",
   "Nonrefundable federal credits entered by the user (or child/other-dependent defaults), capped against income tax. The child tax credit and credit for other dependents use the MAGI phaseout ($50 per $1,000 over $200,000 / $400,000 joint).",
-  "Pre-tax payroll benefits, standard deductions, and a single user-entered itemized deduction amount.",
+  "Pre-tax payroll benefits, standard deductions, and a single user-entered itemized deduction amount, with an optional auto mode that picks whichever deduction is larger.",
   "State income tax for all 50 states and DC: state brackets on federal AGI after the state standard deduction and flat personal / dependent exemptions (or exemption credits), plus capped federal-tax deductions where a state allows them.",
   "Net investment income tax (Form 8960): 3.8% of the lesser of modeled investment income and MAGI over the statutory threshold. Investment income here is short-term gains, long-term gains, qualified dividends, and other ordinary income. Wages and self-employment income are excluded.",
 ];

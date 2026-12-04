@@ -1,4 +1,5 @@
 import type { StateCode } from "~/lib/config/states/types";
+import type { DeductionChoice } from "~/lib/tax/calc/deductionChoice";
 import type { FilingStatus } from "~/lib/tax/data/types";
 
 /** State of residence for state income tax; `"none"` leaves state tax out of the model. */
@@ -19,7 +20,7 @@ export type TaxFormSettingRow =
   | { type: "setting"; id: "residenceState"; value: ResidenceState }
   | { type: "setting"; id: "qualifyingChildren"; value: number }
   | { type: "setting"; id: "otherDependents"; value: number }
-  | { type: "setting"; id: "useItemizedDeductions"; value: boolean };
+  | { type: "setting"; id: "useItemizedDeductions"; value: DeductionChoice };
 
 export type TaxFormIncomeRow = {
   type: "income";

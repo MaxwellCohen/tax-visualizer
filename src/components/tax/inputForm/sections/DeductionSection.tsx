@@ -1,6 +1,8 @@
-import { Show, createMemo } from "solid-js";
+import { For, Show, createMemo } from "solid-js";
 import Accordion from "~/components/ui/Accordion";
 import { rowsToTaxCalculationInputs } from "~/lib/tax/calc/inputs";
+import type { DeductionChoice } from "~/lib/tax/calc/deductionChoice";
+import { parseDeductionChoice } from "~/lib/tax/calc/deductionChoice";
 import type { TaxFormDeductionRow, TaxFormRow } from "~/lib/tax/form/types";
 import { sumLabeledAmountSources } from "~/lib/tax/calc/labeledAmountSource";
 import { useConfigItemsForSection } from "~/components/tax/inputForm/hooks/useConfigItemsForSection";
@@ -13,14 +15,29 @@ import { useStableTypedRowIds } from "~/components/tax/inputForm/hooks/useStable
 import { settingRowFieldMountKey, settingRowIndex } from "~/lib/tax/form/rows";
 import { LineItemsTableBlock } from "~/components/tax/inputForm/sections/LineItemsTableBlock";
 
-function patchUseItemized(rows: TaxFormRow[], checked: boolean): TaxFormRow[] {
+const CHOICES: { value: DeductionChoice; label: string }[] = [
+  { value: "standard", label: "Standard deduction" },
+  { value: "itemized", label: "Itemized deductions" },
+  { value: "auto", label: "Better of the two" },
+];
+
+function patchDeductionChoice(rows: TaxFormRow[], choice: DeductionChoice): TaxFormRow[] {
   const i = settingRowIndex(rows, "useItemizedDeductions");
   if (i < 0) return rows;
   const r = rows[i];
   if (r.type !== "setting" || r.id !== "useItemizedDeductions") return rows;
   const next = [...rows];
-  next[i] = { ...r, value: checked };
+  next[i] = { ...r, value: choice };
   return next;
+}
+
+function deductionChoiceFromRows(rows: TaxFormRow[]): DeductionChoice {
+  const i = settingRowIndex(rows, "useItemizedDeductions");
+  const row = i >= 0 ? rows[i] : undefined;
+  if (row?.type === "setting" && row.id === "useItemizedDeductions") {
+    return parseDeductionChoice(row.value);
+  }
+  return "standard";
 }
 
 export function DeductionSection() {
@@ -39,7 +56,11 @@ export function DeductionSection() {
   const useItemizedFieldMountKey = createMemo(() =>
     settingRowFieldMountKey(taxInput().rows, "useItemizedDeductions"),
   );
+  const deductionChoice = createMemo(() => deductionChoiceFromRows(taxInput().rows));
   const useItemized = createMemo(() => calc().useItemizedDeductions);
+  const showItemizedEditor = createMemo(
+    () => deductionChoice() === "itemized" || deductionChoice() === "auto",
+  );
   const deductionRows = createMemo(() =>
     taxInput().rows.filter((r): r is TaxFormDeductionRow => r.type === "deduction"),
   );
@@ -66,27 +87,45 @@ export function DeductionSection() {
       bodyClass="space-y-4"
     >
       <Show when={useItemizedFieldMountKey()} keyed>
-        <label class="flex cursor-pointer items-center gap-2.5 text-sm text-muted-foreground">
-          <input
-            type="checkbox"
-            checked={useItemized()}
-            onInput={(e) => {
-              const checked = e.currentTarget.checked;
-              setTaxInput((prev) => ({ ...prev, rows: patchUseItemized(prev.rows, checked) }));
-            }}
-            onBlur={() => {
-              commitToUrl?.();
-            }}
-            class="h-4 w-4 rounded accent-accent"
-          />
-          Use itemized deductions
-        </label>
+        <fieldset class="space-y-2">
+          <legend class="text-sm text-muted-foreground">Which deduction to use</legend>
+          <div class="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:gap-4" role="radiogroup" aria-label="Deduction method">
+            <For each={CHOICES}>
+              {(choice) => (
+                <label class="flex cursor-pointer items-center gap-2.5 text-sm text-muted-foreground">
+                  <input
+                    type="radio"
+                    name="deduction-choice"
+                    value={choice.value}
+                    checked={deductionChoice() === choice.value}
+                    onInput={() => {
+                      setTaxInput((prev) => ({
+                        ...prev,
+                        rows: patchDeductionChoice(prev.rows, choice.value),
+                      }));
+                    }}
+                    onBlur={() => {
+                      commitToUrl?.();
+                    }}
+                    class="h-4 w-4 accent-accent"
+                  />
+                  {choice.label}
+                </label>
+              )}
+            </For>
+          </div>
+        </fieldset>
       </Show>
       <p class="text-xs leading-relaxed text-muted-foreground">
         Standard deduction for this year and filing status: {money.format(standardDeduction())}.
+        <Show when={deductionChoice() === "auto"}>
+          {" "}
+          Auto is currently using the {useItemized() ? "itemized" : "standard"} deduction
+          ({money.format(summaryAmount())}).
+        </Show>
       </p>
 
-      <Show when={useItemized()}>
+      <Show when={showItemizedEditor()}>
         <>
           <LineItemsTableBlock
             description={
@@ -124,6 +163,7 @@ export function DeductionSection() {
                 ? "border-border bg-accent-muted text-accent"
                 : "border-warning-border bg-warning-bg text-warning-text"
             }`}
+            role="status"
           >
             {itemizedBeatsStandard()
               ? `Itemized deductions currently exceed the standard deduction by ${money.format(itemizedTotal() - standardDeduction())}.`

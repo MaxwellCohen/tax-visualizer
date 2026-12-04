@@ -32,7 +32,12 @@ const scenarioShape = {
   state: z.string().optional().describe('Two-letter residence state (e.g. "CA") or "none" (default).'),
   qualifyingChildren: z.number().optional().describe("Qualifying children for the child tax credit."),
   otherDependents: z.number().optional().describe("Other dependents."),
-  itemize: z.boolean().optional().describe("Use itemized deductions instead of the standard deduction."),
+  itemize: z
+    .union([z.boolean(), z.literal("auto")])
+    .optional()
+    .describe(
+      'true = itemize, false = standard deduction, "auto" = whichever is larger (default false).',
+    ),
   lineItems: z
     .record(z.string(), z.number())
     .optional()

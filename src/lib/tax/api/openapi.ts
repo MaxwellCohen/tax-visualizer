@@ -96,7 +96,12 @@ export function getOpenApiDocument() {
             },
             qualifyingChildren: { type: "integer", minimum: 0, default: 0 },
             otherDependents: { type: "integer", minimum: 0, default: 0 },
-            itemize: { type: "boolean", default: false, description: "Use itemized deductions instead of standard" },
+            itemize: {
+              oneOf: [{ type: "boolean" }, { type: "string", enum: ["auto"] }],
+              default: false,
+              description:
+                'Use itemized deductions (`true`), the standard deduction (`false`), or `"auto"` to pick the larger of the two',
+            },
             lineItems: {
               type: "object",
               description:

@@ -87,7 +87,8 @@ export type ScenarioInput = {
   state: ResidenceState;
   qualifyingChildren: number;
   otherDependents: number;
-  itemize: boolean;
+  /** `true`/`false` force itemized or standard; `"auto"` picks the larger deduction. */
+  itemize: boolean | "auto";
   /** Keyed by full kind id (aliases are resolved during validation). */
   lineItems: Record<string, number>;
 };
@@ -178,8 +179,11 @@ export function validateScenarioInput(raw: unknown): ScenarioInputResult {
   const qualifyingChildren = nonNegativeInteger(raw.qualifyingChildren, "qualifyingChildren", errors);
   const otherDependents = nonNegativeInteger(raw.otherDependents, "otherDependents", errors);
 
-  const itemize = raw.itemize ?? false;
-  if (typeof itemize !== "boolean") errors.push("itemize must be a boolean.");
+  const itemizeRaw = raw.itemize ?? false;
+  const itemizeOk =
+    typeof itemizeRaw === "boolean" || itemizeRaw === "auto";
+  if (!itemizeOk) errors.push('itemize must be a boolean or "auto".');
+  const itemize = itemizeRaw as boolean | "auto";
 
   const rawItems = raw.lineItems ?? {};
   if (!isRecord(rawItems)) {
@@ -227,7 +231,7 @@ export function validateScenarioInput(raw: unknown): ScenarioInputResult {
       state: state === "NONE" ? "none" : (state as ResidenceState),
       qualifyingChildren,
       otherDependents,
-      itemize: itemize as boolean,
+      itemize,
       lineItems,
     },
   };

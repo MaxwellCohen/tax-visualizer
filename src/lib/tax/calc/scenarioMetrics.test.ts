@@ -7,7 +7,7 @@ describe("buildScenarioMetrics", () => {
     const rows: TaxFormRow[] = [
       { type: "setting", id: "taxYear", value: 2026 },
       { type: "setting", id: "filingStatus", value: "marriedJoint" },
-      { type: "setting", id: "useItemizedDeductions", value: true },
+      { type: "setting", id: "useItemizedDeductions", value: "itemized" },
       { type: "setting", id: "qualifyingChildren", value: 2 },
       { type: "setting", id: "otherDependents", value: 1 },
       { type: "income", id: "w1", kind: "income-ordinary-wages-spouse1", label: "Wages 1", amount: 100_000 },

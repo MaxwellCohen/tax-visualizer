@@ -10,6 +10,11 @@ import type {
 } from "~/lib/tax/form/types";
 import { netCapitalGains } from "~/lib/tax/calc/capitalNetting";
 import {
+  parseDeductionChoice,
+  resolveUseItemizedDeductions,
+  type DeductionChoice,
+} from "~/lib/tax/calc/deductionChoice";
+import {
   applyHsaHouseholdCap,
   applyPretaxCompensationCaps,
   ficaWagesSpouse1FromRows,
@@ -35,6 +40,9 @@ export type ScenarioMetrics = {
   taxYear: number;
   filingStatus: FilingStatus;
   residenceState: ResidenceState;
+  /** User choice: standard, itemized, or auto (larger of the two). */
+  deductionChoice: DeductionChoice;
+  /** Resolved itemize flag after applying auto. */
   useItemizedDeductions: boolean;
   qualifyingChildren: number;
   otherDependents: number;
@@ -122,13 +130,13 @@ export function getResidenceStateFromRows(rows: TaxFormRow[]): ResidenceState {
   return "none";
 }
 
-function getUseItemizedFromRows(rows: TaxFormRow[]): boolean {
+function getDeductionChoiceFromRows(rows: TaxFormRow[]): DeductionChoice {
   for (const row of rows) {
     if (row.type === "setting" && row.id === "useItemizedDeductions") {
-      return row.value;
+      return parseDeductionChoice(row.value);
     }
   }
-  return false;
+  return "standard";
 }
 
 export function findScenarioAmountById(rows: TaxFormRow[], id: string): number {
@@ -241,14 +249,22 @@ export function buildScenarioMetrics(rows: TaxFormRow[]): ScenarioMetrics {
   const ordinary = nonCapitalOrdinary + capital.ordinaryCapitalGains;
   const longTermCapGains = capital.preferentialCapitalGains + rawQualifiedDividends;
   const allPretax = findScenarioAmountById(pretaxRows, "input-pretax");
-  const deductions = findScenarioAmountById(rows, "deduction-");
+  const deductions = Math.max(0, findScenarioAmountById(rows, "deduction-"));
+  const deductionChoice = getDeductionChoiceFromRows(rows);
+  const statutoryStandard = getTaxYearConfig(taxYear)?.standardDeduction[filingStatus] ?? 0;
+  const useItemizedDeductions = resolveUseItemizedDeductions(
+    deductionChoice,
+    deductions,
+    statutoryStandard,
+  );
 
   const metrics: ScenarioMetrics = {
     rows,
     taxYear,
     filingStatus,
     residenceState: getResidenceStateFromRows(rows),
-    useItemizedDeductions: getUseItemizedFromRows(rows),
+    deductionChoice,
+    useItemizedDeductions,
     qualifyingChildren: getNumericSettingFromRows(rows, "qualifyingChildren"),
     otherDependents: getNumericSettingFromRows(rows, "otherDependents"),
     incomeSources: incomeSourcesFromRows(rows),
@@ -292,7 +308,7 @@ export function buildScenarioMetrics(rows: TaxFormRow[]): ScenarioMetrics {
       other: findScenarioAmountById(rows, "input-credit-other"),
     },
     deductions: {
-      totalItemized: Math.max(0, deductions),
+      totalItemized: deductions,
     },
   };
   metricsCache.set(rows, metrics);
