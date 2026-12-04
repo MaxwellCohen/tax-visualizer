@@ -18,9 +18,26 @@ describe("calculateScenario", () => {
     expect(s.totalTax).toBe(17_855);
     expect(s.takeHomePay).toBe(72_145);
     expect(s.rates.federalMarginalRate).toBe(0.22);
+    expect(s.rates.federalBracketRoom).toBe(31_800);
     expect(s.rates.effectiveTotalTaxRate).toBeCloseTo(17_855 / 90_000, 4);
     expect(s.shareUrl).toBe("/?year=2026&filingStatus=single&wages=90000");
     expect(s.warnings).toEqual([]);
+  });
+
+  it("reports a 10% next dollar once the standard deduction is exactly used", () => {
+    const result = calculateScenario({ year: 2026, filingStatus: "single", lineItems: { wages: 16_100 } });
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.value.rates.federalMarginalRate).toBe(0.1);
+    expect(result.value.rates.federalBracketRoom).toBe(12_400);
+  });
+
+  it("keeps the next ordinary dollar at 0% under the standard deduction", () => {
+    const result = calculateScenario({ year: 2026, filingStatus: "single", lineItems: { wages: 10_000 } });
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.value.rates.federalMarginalRate).toBe(0);
+    expect(result.value.rates.federalBracketRoom).toBe(6_100);
   });
 
   it("adds the 3.8% net investment income tax on gains above the threshold", () => {

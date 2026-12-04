@@ -1,10 +1,6 @@
-import { getStateYearValues } from "~/lib/config/states/index";
 import { calculateAllConfigValues, calculatedConfigValuesById } from "~/lib/tax/calc/calculateTaxes";
 import { clampTaxFormData } from "~/lib/tax/calc/clamp";
-import { scheduleFor } from "~/lib/tax/calc/stateIncomeTax";
 import { getTaxYearConfig } from "~/lib/tax/data/accessors.impl";
-import type { FederalTaxBracket } from "~/lib/tax/data/types";
-import type { ResidenceState } from "~/lib/tax/form/types";
 import { scenarioShareUrl } from "~/lib/tax/scenario/readableParams";
 import {
   scenarioInputToTaxFormData,
@@ -39,9 +35,11 @@ export type ScenarioSummary = {
     effectiveIncomeTaxRate: number;
     /** All modeled taxes (income + payroll + SE) / gross income. */
     effectiveTotalTaxRate: number;
-    /** Statutory federal ordinary bracket rate on the next dollar of ordinary taxable income. */
+    /** Federal income-tax rate on the next dollar of ordinary income. 0 while a deduction still absorbs it. */
     federalMarginalRate: number;
-    /** Statutory state bracket rate on the next dollar of state taxable income. */
+    /** Ordinary income still taxed at `federalMarginalRate`. Null in the top bracket. */
+    federalBracketRoom: number | null;
+    /** State income-tax rate on the next dollar of state taxable income. 0 when no state tax applies. */
     stateMarginalRate: number;
   };
   /** Relative app link with readable query params that reproduces this scenario. */
@@ -52,22 +50,6 @@ export type ScenarioSummary = {
 export type CalculateScenarioResult =
   | { ok: true; value: ScenarioSummary }
   | { ok: false; errors: string[] };
-
-function federalMarginalRate(brackets: FederalTaxBracket[], ordinaryTaxable: number): number {
-  if (ordinaryTaxable <= 0) return 0;
-  return brackets.find((b) => b.upTo === null || ordinaryTaxable < b.upTo)?.rate ?? 0;
-}
-
-function stateMarginalRate(input: ScenarioInput, state: ResidenceState, stateTaxable: number): number {
-  if (state === "none" || stateTaxable <= 0) return 0;
-  const entry = getStateYearValues(input.year)?.[state];
-  if (!entry) return 0;
-  let rate = 0;
-  for (const [over, r] of scheduleFor(entry, input.filingStatus)) {
-    if (stateTaxable > over) rate = r;
-  }
-  return rate;
-}
 
 const round2 = (n: number) => Math.round(n * 100) / 100;
 const round4 = (n: number) => Math.round(n * 10_000) / 10_000;
@@ -128,11 +110,9 @@ function summarizeScenario(input: ScenarioInput): ScenarioSummary {
     rates: {
       effectiveIncomeTaxRate: round4(v("effectiveTaxRate")),
       effectiveTotalTaxRate: round4(grossIncome > 0 ? totalTax / grossIncome : 0),
-      federalMarginalRate: federalMarginalRate(
-        taxData.federalBrackets[input.filingStatus],
-        v("ordinaryTaxableIncome"),
-      ),
-      stateMarginalRate: stateMarginalRate(input, input.state, v("stateTaxableIncome")),
+      federalMarginalRate: round4(v("ordinaryMarginalRate")),
+      federalBracketRoom: v("ordinaryBracketRoom") > 0 ? round2(v("ordinaryBracketRoom")) : null,
+      stateMarginalRate: round4(v("stateMarginalRate")),
     },
     shareUrl: scenarioShareUrl(input),
     warnings,

@@ -1,4 +1,7 @@
-/** Ending metrics: take-home pay, federal and state income tax, effective tax rate. */
+/** Ending metrics: take-home pay, federal and state income tax, marginal rates, effective tax rate. */
+import { getStateYearValues } from "~/lib/config/states/index";
+import { ordinaryMarginalFromContext, nextStateRate, unusedStateDeductions } from "~/lib/tax/calc/marginalRate";
+import { scheduleFor } from "~/lib/tax/calc/stateIncomeTax";
 import type { FilingStatus, TaxYearConfig } from "~/lib/tax/data/types";
 import type { ConfigItem } from "../types";
 
@@ -97,6 +100,54 @@ export function makeEndingNodesConfig(_taxData: TaxYearConfig, _filingStatus: Fi
             summary: {
                 displayOrder: 7,
                 format: "percent",
+            },
+        },
+        {
+            id: "ordinaryMarginalRate",
+            chartRole: "rate",
+            labels: { default: "Next ordinary dollar", compact: "Next ordinary $", summary: "Next ordinary dollar" },
+            description: "Federal income-tax rate on the next dollar of ordinary income. 0% while the standard or itemized deduction still absorbs it, including deduction currently applied to long-term gains.",
+            calculate: (_inputs, _taxData, _filingStatus, context) => ordinaryMarginalFromContext(context).rate,
+            summary: {
+                displayOrder: 7.1,
+                format: "percent",
+            },
+        },
+        {
+            id: "ordinaryBracketRoom",
+            chartRole: "rate",
+            labels: {
+                default: "Ordinary income until next rate",
+                compact: "Until next rate",
+                summary: "Ordinary income until next rate",
+            },
+            description: "How much more ordinary income is taxed at the next-dollar rate. Hidden in the top bracket, which has no ceiling.",
+            calculate: (_inputs, _taxData, _filingStatus, context) => ordinaryMarginalFromContext(context).room ?? 0,
+            summary: {
+                displayOrder: 7.2,
+                format: "currency",
+                hideWhenZero: true,
+            },
+        },
+        {
+            id: "stateMarginalRate",
+            chartRole: "rate",
+            labels: { default: "Next state dollar", compact: "Next state $", summary: "Next state dollar" },
+            description: "State income-tax rate on the next dollar of state taxable income. Hidden when that rate is zero.",
+            calculate: (_inputs, _taxData, _filingStatus, context) => {
+                if (context.state.residenceState === "none" || !context.state.modeled) return 0;
+                const entry = getStateYearValues(context.metrics.taxYear)?.[context.state.residenceState];
+                if (!entry) return 0;
+                return nextStateRate(
+                    scheduleFor(entry, context.filingStatus),
+                    context.state.taxableIncome,
+                    unusedStateDeductions(context),
+                );
+            },
+            summary: {
+                displayOrder: 7.3,
+                format: "percent",
+                hideWhenZero: true,
             },
         },
     ];

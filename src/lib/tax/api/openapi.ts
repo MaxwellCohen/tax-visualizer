@@ -138,6 +138,11 @@ export function getOpenApiDocument() {
                 effectiveIncomeTaxRate: rate,
                 effectiveTotalTaxRate: rate,
                 federalMarginalRate: rate,
+                federalBracketRoom: {
+                  type: "number",
+                  nullable: true,
+                  description: "Ordinary income still taxed at federalMarginalRate. Null in the top bracket.",
+                },
                 stateMarginalRate: rate,
               },
             },

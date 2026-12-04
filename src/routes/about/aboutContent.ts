@@ -32,6 +32,11 @@ export const PROVENANCE =
 
 export const GLOSSARY = [
   {
+    term: "Next ordinary dollar",
+    definition:
+      "The federal income-tax rate on one more dollar of ordinary income, and how much income is still taxed at that rate. It is 0% while the standard or itemized deduction still absorbs that dollar.",
+  },
+  {
     term: "Effective tax rate",
     definition:
       "In this app: federal income tax, including the net investment income tax, plus state income tax, divided by total income. Payroll tax is not included.",

@@ -235,6 +235,9 @@ For each federal **ordinary** bracket index `i` (from `taxData.federalBrackets[f
 | netInvestmentIncome | — | Y | — | — | — | Y | Short-term gains, long-term gains, and other ordinary income (NIIT base) |
 | netInvestmentIncomeTax | — | Y | — | Y | — | Y | 3.8% of the lesser of that base and MAGI over the statutory threshold |
 | effectiveTaxRate | — | Y | — | — | — | Y | — |
+| ordinaryMarginalRate | — | Y | — | — | — | Y | Federal rate on the next dollar of ordinary income |
+| ordinaryBracketRoom | — | Y | — | — | — | Y | Ordinary income still taxed at that rate (hidden in the top bracket) |
+| stateMarginalRate | — | Y | — | — | — | Y | State rate on the next dollar of state taxable income |
 
 ---
 

@@ -47,6 +47,7 @@ describe("headlineMetricsFromCalculatedConfig", () => {
     const taxes = metrics[0];
     expect(taxes?.label).toBe("Federal income & payroll taxes");
     expect(taxes?.value).toBe(17_980 + 12_393);
+    expect(metrics.find((metric) => metric.label === "Next ordinary dollar")?.value).toBe(0.22);
     expect(totalModeledTaxes(cc, "allTaxes")).toBe(taxes?.value);
   });
 

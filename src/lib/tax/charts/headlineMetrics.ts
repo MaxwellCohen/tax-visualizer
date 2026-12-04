@@ -80,6 +80,14 @@ export function headlineMetricsFromCalculatedConfig(
       format: "percent",
     });
   }
+  const marginal = calculatedConfig.find((c) => c.id === "ordinaryMarginalRate");
+  if (marginal && taxScope === "allTaxes" && configAmount(calculatedConfig, "totalIncome") > 0) {
+    metrics.push({
+      label: marginal.labels.summary ?? marginal.labels.default,
+      value: marginal.computedValue,
+      format: "percent",
+    });
+  }
   return metrics;
 }
 
