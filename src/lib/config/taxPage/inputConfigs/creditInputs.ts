@@ -23,7 +23,7 @@ export function makeCreditInputsConfig(_taxData: TaxYearConfig, _filingStatus: F
                 "Calculated from qualifying children and other dependents entered in Settings; maximum per dependent depends on tax year.",
             kindDetail: {
                 modelingNote:
-                    "Nonrefundable portion offsets income tax; refundable Additional CTC, earned income tests, and phase-outs are not modeled.",
+                    "Nonrefundable portion offsets income tax after the MAGI phaseout ($50 per $1,000 over $200,000 / $400,000 joint). Refundable Additional CTC and earned income tests are not modeled.",
             },
             calculate: childTaxCredit,
             sankey: {

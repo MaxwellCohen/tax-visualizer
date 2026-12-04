@@ -1,5 +1,5 @@
 import type { YearValues } from "../types";
-import { buildBrackets, buildLtcgBrackets, THRESHOLDS_200K_250K_125K_200K } from "./shared";
+import { buildBrackets, buildLtcgBrackets, THRESHOLDS_200K_250K_125K_200K, THRESHOLDS_200K_400K_200K_200K } from "./shared";
 
 /** Source: IRS Rev. Proc. 2026-35 (brackets, std deduction, LTCG, CTC); HSA per Rev. Proc. 2026-24; SSA wage base. 401(k)/IRA limits are projections until the IRS notice. SALT cap = 2026 cap +1% (OBBBA). */
 export const YEAR_VALUES_2027: YearValues = {
@@ -24,4 +24,5 @@ export const YEAR_VALUES_2027: YearValues = {
   payroll: { ssRate: 0.062, ssWageBase: 192300, medicareRate: 0.0145, additionalMedicareRate: 0.009, additionalMedicareThreshold: THRESHOLDS_200K_250K_125K_200K, selfEmploymentNetEarningsFactor: 0.9235, selfEmploymentSocialSecurityRate: 0.124, selfEmploymentMedicareRate: 0.029 },
   niitRate: 0.038,
   niitThreshold: THRESHOLDS_200K_250K_125K_200K,
+  childTaxCreditPhaseout: THRESHOLDS_200K_400K_200K_200K,
 };

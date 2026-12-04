@@ -62,6 +62,7 @@ export function yearValuesToTaxYearConfig(yv: YearValues, status: "final" | "pla
       rate: yv.niitRate,
       magiThreshold: { ...yv.niitThreshold },
     },
+    childTaxCreditPhaseout: { ...yv.childTaxCreditPhaseout },
     status,
   };
 }

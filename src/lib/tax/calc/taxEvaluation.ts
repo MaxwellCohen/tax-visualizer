@@ -5,6 +5,7 @@ import type {
   TaxYearConfig,
 } from "~/lib/tax/data/types";
 import type { TaxFormRow } from "~/lib/tax/form/types";
+import { childAndOtherDependentCredit } from "~/lib/tax/calc/childTaxCredit";
 import { calculateNetInvestmentIncomeTax } from "~/lib/tax/calc/niit";
 import { buildScenarioMetrics, type ScenarioMetrics } from "~/lib/tax/calc/scenarioMetrics";
 import { calculateStateIncomeTax, type StateIncomeTaxResult } from "~/lib/tax/calc/stateIncomeTax";
@@ -279,9 +280,17 @@ export function evaluateTaxScenario(
   const taxFreeAmount = ordinaryIncomeAfterPretax + longTermCapGains - totalTaxableIncome;
   const standardDeduction = metrics.useItemizedDeductions ? 0 : statutoryStandardDeduction;
   const totalDeductions = chosenDeduction;
+  const dependentCredits = childAndOtherDependentCredit({
+    qualifyingChildren: metrics.qualifyingChildren,
+    otherDependents: metrics.otherDependents,
+    childCreditPer: taxData.federalTaxCreditDefaults.childTaxCredit ?? 0,
+    otherDependentCreditPer: taxData.federalTaxCreditDefaults.creditForOtherDependents ?? 0,
+    magi: afterHalfSe,
+    filingStatus,
+    phaseoutThreshold: taxData.childTaxCreditPhaseout,
+  });
   const totalCredits =
-    metrics.qualifyingChildren * (taxData.federalTaxCreditDefaults.childTaxCredit ?? 0) +
-    metrics.otherDependents * (taxData.federalTaxCreditDefaults.creditForOtherDependents ?? 0) +
+    dependentCredits +
     metrics.credits.education +
     metrics.credits.retirementSavingsContributions +
     metrics.credits.other;

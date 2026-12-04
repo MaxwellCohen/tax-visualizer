@@ -1,6 +1,6 @@
 // fallow-ignore-file code-duplication
 import type { YearValues } from "../types";
-import { buildBrackets, buildLtcgBrackets, THRESHOLDS_200K_250K_125K_200K } from "./shared";
+import { buildBrackets, buildLtcgBrackets, THRESHOLDS_200K_250K_125K_200K, THRESHOLDS_200K_400K_200K_200K } from "./shared";
 
 export const YEAR_VALUES_2024: YearValues = {
   year: 2024,
@@ -24,4 +24,5 @@ export const YEAR_VALUES_2024: YearValues = {
   payroll: { ssRate: 0.062, ssWageBase: 168600, medicareRate: 0.0145, additionalMedicareRate: 0.009, additionalMedicareThreshold: THRESHOLDS_200K_250K_125K_200K, selfEmploymentNetEarningsFactor: 0.9235, selfEmploymentSocialSecurityRate: 0.124, selfEmploymentMedicareRate: 0.029 },
   niitRate: 0.038,
   niitThreshold: THRESHOLDS_200K_250K_125K_200K,
+  childTaxCreditPhaseout: THRESHOLDS_200K_400K_200K_200K,
 };
