@@ -66,7 +66,7 @@ export function makeEndingNodesConfig(_taxData: TaxYearConfig, _filingStatus: Fi
             id: "netInvestmentIncome",
             chartRole: "income",
             labels: { default: "Net investment income", compact: "Investment income", summary: "Net investment income" },
-            description: "Short-term gains, long-term gains, and other ordinary income. This is the base the 3.8% surtax can reach; wages and self-employment income are left out.",
+            description: "Short-term gains, long-term gains, qualified dividends, and other ordinary income. This is the base the 3.8% surtax can reach; wages and self-employment income are left out.",
             calculate: (_inputs, _taxData, _filingStatus, context) => context.netInvestmentIncome,
             summary: {
                 displayOrder: 1.9,

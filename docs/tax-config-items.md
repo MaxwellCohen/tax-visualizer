@@ -54,6 +54,7 @@ Authoritative phase names and order live in **`TAX_PAGE_REGISTRY_PHASES`** in [`
 | income-ordinary-shortTermCapGains | Y | — | — | — | — | — | Capital gains held one year or less |
 | income-ordinary-other | Y | — | — | — | — | — | Other ordinary income (rent, royalties, etc.) |
 | income-longTermCapGains | Y | — | — | — | — | — | Capital gains held longer than one year |
+| income-qualifiedDividends | Y | — | — | — | — | — | Dividends taxed at long-term capital-gain rates |
 
 ---
 

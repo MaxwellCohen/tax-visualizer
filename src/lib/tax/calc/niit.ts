@@ -2,7 +2,7 @@ import { findScenarioAmountById, type ScenarioMetrics } from "~/lib/tax/calc/sce
 import type { FilingStatus, NiitRules } from "~/lib/tax/data/types";
 
 export type NetInvestmentIncomeTax = {
-  /** Short-term gains, long-term gains, and other ordinary income. Wages and self-employment are excluded. */
+  /** Short-term gains, long-term gains (including qualified dividends), and other ordinary income. Wages and self-employment are excluded. */
   netInvestmentIncome: number;
   /** Form 8960-style tax: rate × lesser of NII and MAGI over the threshold. */
   tax: number;

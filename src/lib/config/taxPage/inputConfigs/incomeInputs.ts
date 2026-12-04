@@ -85,5 +85,21 @@ export function makeIncomeInputsConfig(_taxData: TaxYearConfig, _filingStatus: F
                 validate: nonNegativeValidator,
             },
         },
+        {
+            id: "income-qualifiedDividends",
+            labels: { default: "Qualified Dividends", compact: "Qual. dividends" },
+            description: "Dividends taxed at the same 0% / 15% / 20% rates as long-term capital gains",
+            taxTreatment: "longTermCapGains",
+            input: {
+                category: "income",
+                displayOrder: 4.5,
+                inputType: "currency",
+                subcategories: [
+                    { key: "income-longTermCapGains-qualifiedDividends-spouse1", labelSingle: "Qualified Dividends", labelJoint: "Qualified Dividends (spouse 1)" },
+                    { key: "income-longTermCapGains-qualifiedDividends-spouse2", labelSingle: "Qualified Dividends (2)", labelJoint: "Qualified Dividends (spouse 2)" },
+                ],
+                validate: nonNegativeValidator,
+            },
+        },
     ];
 }
