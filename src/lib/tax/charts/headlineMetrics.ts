@@ -82,9 +82,14 @@ export function headlineMetricsFromCalculatedConfig(
   }
   if (taxScope === "allTaxes" && configAmount(calculatedConfig, "totalIncome") > 0) {
     const wageMarginal = calculatedConfig.find((c) => c.id === "wageMarginalRate");
+    const seMarginal = calculatedConfig.find((c) => c.id === "selfEmploymentMarginalRate");
     const ordinaryMarginal = calculatedConfig.find((c) => c.id === "ordinaryMarginalRate");
     const marginal =
-      wageMarginal && wageMarginal.computedValue > 0 ? wageMarginal : ordinaryMarginal;
+      wageMarginal && wageMarginal.computedValue > 0
+        ? wageMarginal
+        : seMarginal && seMarginal.computedValue > 0
+          ? seMarginal
+          : ordinaryMarginal;
     if (marginal) {
       metrics.push({
         label: marginal.labels.summary ?? marginal.labels.default,

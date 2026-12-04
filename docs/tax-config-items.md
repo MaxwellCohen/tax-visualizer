@@ -244,6 +244,7 @@ For each federal **ordinary** bracket index `i` (from `taxData.federalBrackets[f
 | ordinaryBracketRoom | — | Y | — | — | — | Y | Ordinary income still taxed at that rate (hidden in the top bracket) |
 | stateMarginalRate | — | Y | — | — | — | Y | State rate on the next dollar of state taxable income |
 | wageMarginalRate | — | Y | — | — | — | Y | Combined next-dollar rate on spouse-1 W-2 wages |
+| selfEmploymentMarginalRate | — | Y | — | — | — | Y | Combined next-dollar rate on spouse-1 self-employment income |
 
 ---
 

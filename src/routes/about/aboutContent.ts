@@ -42,6 +42,11 @@ export const GLOSSARY = [
       "Combined tax on one more dollar of spouse-1 W-2 wages: federal ordinary income tax, state income tax, employee Social Security while under that spouse's wage base, Medicare, and Additional Medicare when household Medicare compensation is already over the threshold.",
   },
   {
+    term: "Next 1099 dollar",
+    definition:
+      "Combined tax on one more dollar of spouse-1 self-employment income: federal ordinary income tax, state income tax, and SECA on 92.35¢ of that dollar (Social Security while under the wage base, Medicare, and Additional Medicare when already over the threshold).",
+  },
+  {
     term: "Effective tax rate",
     definition:
       "In this app: federal income tax, including the net investment income tax, plus state income tax, divided by total income. Payroll tax is not included.",

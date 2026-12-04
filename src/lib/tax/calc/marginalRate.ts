@@ -86,6 +86,15 @@ export function stateMarginalFromContext(context: TaxEvaluationContext): number 
   );
 }
 
+function householdMedicareCompensation(context: TaxEvaluationContext): number {
+  const { payroll } = context.taxData;
+  return (
+    context.metrics.income.ficaWagesSpouse1 +
+    context.metrics.income.ficaWagesSpouse2 +
+    Math.max(0, context.metrics.income.selfEmployment) * payroll.selfEmploymentNetEarningsFactor
+  );
+}
+
 /**
  * Combined tax on the next dollar of spouse-1 W-2 wages: federal ordinary income tax,
  * state income tax, employee Social Security (while under that spouse's wage base),
@@ -101,13 +110,37 @@ export function wageMarginalFromContext(context: TaxEvaluationContext): number {
       ? payroll.socialSecurityRate
       : 0;
   const medicare = payroll.medicareRate;
-  const medicareCompensation =
-    context.metrics.income.ficaWagesSpouse1 +
-    context.metrics.income.ficaWagesSpouse2 +
-    Math.max(0, context.metrics.income.selfEmployment) * payroll.selfEmploymentNetEarningsFactor;
   const additionalMedicare =
-    medicareCompensation >= payroll.additionalMedicareThreshold[context.filingStatus]
+    householdMedicareCompensation(context) >= payroll.additionalMedicareThreshold[context.filingStatus]
       ? payroll.additionalMedicareRate
+      : 0;
+  return federal + state + ss + medicare + additionalMedicare;
+}
+
+/**
+ * Combined tax on the next dollar of spouse-1 self-employment income: federal ordinary income tax,
+ * state income tax, and SECA on 92.35% of that dollar (Social Security while under the combined
+ * wage base, Medicare, and Additional Medicare when household Medicare compensation is already
+ * over the threshold). QBI and the deductible half of SE tax are not re-solved for this rate.
+ */
+export function selfEmploymentMarginalFromContext(context: TaxEvaluationContext): number {
+  if (context.metrics.income.selfEmployment <= 0) return 0;
+  const { payroll } = context.taxData;
+  const factor = payroll.selfEmploymentNetEarningsFactor;
+  const federal = ordinaryMarginalFromContext(context).rate;
+  const state = stateMarginalFromContext(context);
+  const seNetSpouse1 =
+    Math.max(0, context.metrics.income.selfEmploymentSpouse1) * factor;
+  const combinedSsBase =
+    context.metrics.income.ficaWagesSpouse1 + seNetSpouse1;
+  const ss =
+    combinedSsBase < payroll.socialSecurityWageBase
+      ? payroll.selfEmploymentSocialSecurityRate * factor
+      : 0;
+  const medicare = payroll.selfEmploymentMedicareRate * factor;
+  const additionalMedicare =
+    householdMedicareCompensation(context) >= payroll.additionalMedicareThreshold[context.filingStatus]
+      ? payroll.additionalMedicareRate * factor
       : 0;
   return federal + state + ss + medicare + additionalMedicare;
 }

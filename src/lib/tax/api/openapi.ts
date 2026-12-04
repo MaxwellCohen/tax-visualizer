@@ -151,6 +151,7 @@ export function getOpenApiDocument() {
                 },
                 stateMarginalRate: rate,
                 wageMarginalRate: rate,
+                selfEmploymentMarginalRate: rate,
               },
             },
             shareUrl: { type: "string", description: "Relative app URL reproducing the scenario" },
