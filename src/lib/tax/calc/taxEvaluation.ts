@@ -5,6 +5,7 @@ import type {
   TaxYearConfig,
 } from "~/lib/tax/data/types";
 import type { TaxFormRow } from "~/lib/tax/form/types";
+import { calculateNetInvestmentIncomeTax } from "~/lib/tax/calc/niit";
 import { buildScenarioMetrics, type ScenarioMetrics } from "~/lib/tax/calc/scenarioMetrics";
 import { calculateStateIncomeTax, type StateIncomeTaxResult } from "~/lib/tax/calc/stateIncomeTax";
 
@@ -50,6 +51,10 @@ export type TaxEvaluationContext = {
   taxBuckets: TaxBucket[];
   federalTaxCreditsApplied: number;
   federalIncomeTax: number;
+  /** Investment income the 3.8% surtax can reach (gains and other ordinary income). */
+  netInvestmentIncome: number;
+  /** Form 8960-style net investment income tax. Not part of bracket income tax. */
+  netInvestmentIncomeTax: number;
   state: StateIncomeTaxResult;
   stateIncomeTax: number;
   takeHomePay: number;
@@ -287,6 +292,12 @@ export function evaluateTaxScenario(
   });
   const federalTaxCreditsApplied = taxBuckets.reduce((sum, bucket) => sum + bucket.credits, 0);
   const federalIncomeTax = taxBuckets.reduce((sum, bucket) => sum + bucket.tax, 0);
+  const niit = calculateNetInvestmentIncomeTax({
+    metrics,
+    filingStatus,
+    adjustedGrossIncome: afterHalfSe,
+    rules: taxData.niit,
+  });
   const state = calculateStateIncomeTax({
     residenceState: metrics.residenceState,
     taxYear: metrics.taxYear,
@@ -299,9 +310,16 @@ export function evaluateTaxScenario(
   });
   const stateIncomeTax = state.tax;
   const takeHomePay =
-    metrics.income.total - metrics.pretax.all - federalIncomeTax - stateIncomeTax - payrollTaxTotal;
+    metrics.income.total -
+    metrics.pretax.all -
+    federalIncomeTax -
+    stateIncomeTax -
+    niit.tax -
+    payrollTaxTotal;
   const effectiveTaxRate =
-    metrics.income.total > 0 ? (federalIncomeTax + stateIncomeTax) / metrics.income.total : 0;
+    metrics.income.total > 0
+      ? (federalIncomeTax + niit.tax + stateIncomeTax) / metrics.income.total
+      : 0;
 
   return {
     rows,
@@ -325,6 +343,8 @@ export function evaluateTaxScenario(
     taxBuckets,
     federalTaxCreditsApplied,
     federalIncomeTax,
+    netInvestmentIncome: niit.netInvestmentIncome,
+    netInvestmentIncomeTax: niit.tax,
     state,
     stateIncomeTax,
     takeHomePay,

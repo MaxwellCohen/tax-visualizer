@@ -39,6 +39,8 @@ function MekkoSummary(props: { data: MekkoChartData }) {
       </div>
       <div class="mb-2 text-center text-[9px] text-faint-foreground">
         {`Payroll tax ${money.format(d.payrollTax)}${
+          d.netInvestmentIncomeTax > 0 ? ` · NIIT ${money.format(d.netInvestmentIncomeTax)}` : ""
+        }${
           d.federalTaxCreditsApplied > 0
             ? ` · Federal credits applied ${money.format(d.federalTaxCreditsApplied)}`
             : ""

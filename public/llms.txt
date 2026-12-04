@@ -13,13 +13,14 @@ Supported tax years: 2023, 2024, 2025, 2026, 2027. Filing statuses: `single`, `m
 - Pre-tax payroll benefits (401(k)/403(b)/457(b), catch-up, HSA, FSA, commuter), deductible traditional IRA, and itemized deductions (SALT with cap, medical, mortgage interest, charity).
 - Nonrefundable federal credits (child / other-dependent defaults plus user-entered credits), capped against income tax, no phaseouts.
 - State income tax for all 50 states + DC: state brackets on federal AGI after the state standard deduction and flat personal / dependent exemptions (or exemption credits), plus capped federal-tax deductions where allowed. Source: Tax Foundation January 1 tables plus known retroactive changes.
+- Net investment income tax (Form 8960): 3.8% of the lesser of modeled investment income (short-term gains, long-term gains, and other ordinary income) and MAGI over the statutory threshold. Wages and self-employment income are excluded. Form 8960 investment expenses are not subtracted.
 - A paycheck withholding page (`/withholding`) estimating federal withholding per paycheck and the year-end refund or balance due.
 
 ## Out of scope
 
 - State phaseouts, other state credits, state-specific income adjustments and itemized deductions, and special regimes (e.g. Washington's capital gains tax).
 - Local and city income taxes.
-- Federal credit phaseouts, refundable credit excess, AMT, NIIT (Form 8960), QBI (section 199A), qualified-dividend and collectibles edge cases.
+- Federal credit phaseouts, refundable credit excess, AMT, QBI (section 199A), qualified-dividend and collectibles edge cases.
 - Employer-side payroll taxes and full W-4 / state withholding worksheets.
 
 ## Shareable scenario URLs

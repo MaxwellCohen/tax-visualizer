@@ -13,6 +13,7 @@ describe("calculateScenario", () => {
     expect(s.taxableIncome).toBe(73_900);
     expect(s.federalIncomeTax).toBe(10_970);
     expect(s.stateIncomeTax).toBe(0);
+    expect(s.netInvestmentIncomeTax).toBe(0);
     expect(s.payrollTaxes).toEqual({ socialSecurity: 5_580, medicare: 1_305, selfEmployment: 0, total: 6_885 });
     expect(s.totalTax).toBe(17_855);
     expect(s.takeHomePay).toBe(72_145);
@@ -20,6 +21,22 @@ describe("calculateScenario", () => {
     expect(s.rates.effectiveTotalTaxRate).toBeCloseTo(17_855 / 90_000, 4);
     expect(s.shareUrl).toBe("/?year=2026&filingStatus=single&wages=90000");
     expect(s.warnings).toEqual([]);
+  });
+
+  it("adds the 3.8% net investment income tax on gains above the threshold", () => {
+    const result = calculateScenario({
+      year: 2026,
+      filingStatus: "single",
+      lineItems: { wages: 250_000, ltcg: 40_000 },
+    });
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.value.netInvestmentIncomeTax).toBeCloseTo(1_520, 2);
+    expect(result.value.totalTax).toBeCloseTo(
+      result.value.federalIncomeTax + result.value.payrollTaxes.total + 1_520,
+      2,
+    );
+    expect(result.value.takeHomePay).toBeCloseTo(250_000 + 40_000 - result.value.totalTax, 2);
   });
 
   it("adds state income tax for a residence state", () => {

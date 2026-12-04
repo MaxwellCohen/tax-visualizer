@@ -124,6 +124,7 @@ export function getOpenApiDocument() {
             federalIncomeTax: money,
             federalCreditsApplied: money,
             stateIncomeTax: money,
+            netInvestmentIncomeTax: money,
             stateTaxableIncome: money,
             payrollTaxes: {
               type: "object",

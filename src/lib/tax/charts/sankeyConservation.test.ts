@@ -132,6 +132,31 @@ describe("sankey money flow", () => {
     }
   });
 
+  it("routes net investment income tax without breaking balance", () => {
+    const form = taxFormDataFromParts({
+      taxYear: 2026,
+      filingStatus: "single",
+      incomeRows: incomeSourcesToRows([
+        newIncomeSource({ kind: "income-ordinary-wages-spouse1", amount: 250_000, label: "Salary" }),
+        newIncomeSource({ kind: "income-longTermCapGains-longTermCapGains-spouse1", amount: 40_000, label: "Gains" }),
+      ]),
+      pretaxRows: [],
+      useItemizedDeductions: false,
+      deductionRows: [],
+      creditRows: [],
+    });
+    const taxData = getTaxYearConfig(2026)!;
+    const calculated = calculateAllConfigValues(form, taxData, "single");
+    const niit = calculated.find((item) => item.id === "netInvestmentIncomeTax")!.computedValue;
+    expect(niit).toBeCloseTo(0.038 * 40_000, 5);
+    const graph = layoutFor(form, "single");
+    expect(imbalances(graph.links)).toEqual([]);
+    const { incoming } = flowTotals(graph.links);
+    expect(incoming.get("netInvestmentIncomeTax")).toBeCloseTo(niit, 2);
+    const takeHome = calculated.find((item) => item.id === "takeHomePay")!.computedValue;
+    expect(incoming.get("takeHomePay")).toBeCloseTo(takeHome, 2);
+  });
+
   it("balances the sample presets", () => {
     for (const preset of SCENARIO_PRESETS) {
       const form = preset.buildInput(2026);

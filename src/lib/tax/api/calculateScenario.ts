@@ -23,6 +23,8 @@ export type ScenarioSummary = {
   federalIncomeTax: number;
   federalCreditsApplied: number;
   stateIncomeTax: number;
+  /** Form 8960-style 3.8% surtax. Included in totalTax and take-home; not in federalIncomeTax. */
+  netInvestmentIncomeTax: number;
   stateTaxableIncome: number;
   payrollTaxes: {
     socialSecurity: number;
@@ -33,7 +35,7 @@ export type ScenarioSummary = {
   totalTax: number;
   takeHomePay: number;
   rates: {
-    /** (federal + state income tax) / gross income — matches the app's headline rate. */
+    /** (federal income tax + NIIT + state income tax) / gross income — matches the app's headline rate. */
     effectiveIncomeTaxRate: number;
     /** All modeled taxes (income + payroll + SE) / gross income. */
     effectiveTotalTaxRate: number;
@@ -97,7 +99,8 @@ function summarizeScenario(input: ScenarioInput): ScenarioSummary {
   const payrollTotal = socialSecurity + medicare + selfEmployment;
   const federalIncomeTax = v("federalIncomeTax");
   const stateIncomeTax = v("stateIncomeTax");
-  const totalTax = federalIncomeTax + stateIncomeTax + payrollTotal;
+  const netInvestmentIncomeTax = v("netInvestmentIncomeTax");
+  const totalTax = federalIncomeTax + stateIncomeTax + netInvestmentIncomeTax + payrollTotal;
 
   return {
     input,
@@ -112,6 +115,7 @@ function summarizeScenario(input: ScenarioInput): ScenarioSummary {
     federalIncomeTax: round2(federalIncomeTax),
     federalCreditsApplied: round2(v("federalTaxCreditsApplied")),
     stateIncomeTax: round2(stateIncomeTax),
+    netInvestmentIncomeTax: round2(netInvestmentIncomeTax),
     stateTaxableIncome: round2(v("stateTaxableIncome")),
     payrollTaxes: {
       socialSecurity: round2(socialSecurity),

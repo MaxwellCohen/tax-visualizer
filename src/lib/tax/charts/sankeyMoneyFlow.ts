@@ -50,10 +50,11 @@ function ordinaryBucketsHighToLow(buckets: TaxBucket[]): TaxBucket[] {
   return buckets.filter((bucket) => bucket.type === "ordinary").reverse();
 }
 
-/** Payroll and state income tax drawn from one kept slice, plus what is left for take-home. */
+/** Payroll, state income tax, and NIIT drawn from one kept slice, plus what is left for take-home. */
 export type KeepSliceShares = {
   payroll: number;
   state: number;
+  niit: number;
   net: number;
 };
 
@@ -77,7 +78,8 @@ const allocationCache = new WeakMap<TaxEvaluationContext, TakeHomeAllocation>();
 /**
  * Splits kept dollars so every Sankey ribbon partitions the same money. Payroll beyond the
  * deduction slice comes out of bracket keep (high rate first), then LTCG keep. State income tax
- * then comes out of what is left: bracket keep, LTCG keep, the kept deduction, and ½ SE.
+ * then comes out of what is left, and net investment income tax after that: bracket keep, LTCG
+ * keep, the kept deduction, and ½ SE.
  */
 export function takeHomeAllocation(context: TaxEvaluationContext): TakeHomeAllocation {
   const cached = allocationCache.get(context);
@@ -85,10 +87,12 @@ export function takeHomeAllocation(context: TaxEvaluationContext): TakeHomeAlloc
   const split = deductionPayrollSplitFromContext(context);
   const payrollLeft = { amount: split.payrollFromKeep };
   const stateLeft = { amount: Math.max(0, context.stateIncomeTax) };
+  const niitLeft = { amount: Math.max(0, context.netInvestmentIncomeTax) };
   const slice = (keep: number): KeepSliceShares => {
     const payroll = takeFrom(keep, payrollLeft);
     const state = takeFrom(keep - payroll, stateLeft);
-    return { payroll, state, net: Math.max(0, keep - payroll - state) };
+    const niit = takeFrom(keep - payroll - state, niitLeft);
+    return { payroll, state, niit, net: Math.max(0, keep - payroll - state - niit) };
   };
   const ordinary = new Map<number, KeepSliceShares>();
   for (const bucket of ordinaryBucketsHighToLow(context.taxBuckets)) {
@@ -99,20 +103,32 @@ export function takeHomeAllocation(context: TaxEvaluationContext): TakeHomeAlloc
     0,
   );
   const ltcg = slice(ltcgKeep);
-  // Payroll is already settled against the deduction in `split`; only state tax remains.
+  // Payroll is already settled against the deduction in `split`. State tax, then NIIT, remain.
   const deductionState = takeFrom(split.deductionToTakeHome, stateLeft);
+  const deductionNiit = takeFrom(split.deductionToTakeHome - deductionState, niitLeft);
   const halfSeState = takeFrom(split.halfSe, stateLeft);
+  const halfSeNiit = takeFrom(split.halfSe - halfSeState, niitLeft);
   const allocation: TakeHomeAllocation = {
     ordinary,
     ltcg,
-    deduction: { payroll: 0, state: deductionState, net: split.deductionToTakeHome - deductionState },
-    halfSe: { payroll: 0, state: halfSeState, net: split.halfSe - halfSeState },
+    deduction: {
+      payroll: 0,
+      state: deductionState,
+      niit: deductionNiit,
+      net: split.deductionToTakeHome - deductionState - deductionNiit,
+    },
+    halfSe: {
+      payroll: 0,
+      state: halfSeState,
+      niit: halfSeNiit,
+      net: split.halfSe - halfSeState - halfSeNiit,
+    },
   };
   allocationCache.set(context, allocation);
   return allocation;
 }
 
-const EMPTY_SHARES: KeepSliceShares = { payroll: 0, state: 0, net: 0 };
+const EMPTY_SHARES: KeepSliceShares = { payroll: 0, state: 0, niit: 0, net: 0 };
 
 export function sharesForOrdinaryRate(context: TaxEvaluationContext, rate: number): KeepSliceShares {
   return takeHomeAllocation(context).ordinary.get(rate) ?? EMPTY_SHARES;

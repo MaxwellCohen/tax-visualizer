@@ -57,5 +57,15 @@ export function makeTaxNodesConfig(_taxData: TaxYearConfig, _filingStatus: Filin
                 return allocation.deduction.state + allocation.halfSe.state;
             },
         },
+        {
+            id: "sankeyOrdinaryToNiit",
+            chartStyle: { fill: "var(--color-chart-tax)", stroke: "var(--color-sankey-link-tax)" },
+            labels: { default: "Ordinary income to net investment income tax", compact: "Ordinary → NIIT" },
+            description: "Net investment income tax paid out of the kept deduction and ½ self-employment tax when bracket keep is not enough",
+            calculate: (_inputs, _taxData, _filingStatus, context) => {
+                const allocation = takeHomeAllocation(context);
+                return allocation.deduction.niit + allocation.halfSe.niit;
+            },
+        },
     ];
 }

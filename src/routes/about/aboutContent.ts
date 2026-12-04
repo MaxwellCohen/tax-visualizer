@@ -8,11 +8,12 @@ export const MODELED = [
   "Nonrefundable federal credits entered by the user (or child/other-dependent defaults), capped against income tax — no phaseouts.",
   "Pre-tax payroll benefits, standard deductions, and a single user-entered itemized deduction amount.",
   "State income tax for all 50 states and DC: state brackets on federal AGI after the state standard deduction and flat personal / dependent exemptions (or exemption credits), plus capped federal-tax deductions where a state allows them.",
+  "Net investment income tax (Form 8960): 3.8% of the lesser of modeled investment income and MAGI over the statutory threshold. Investment income here is short-term gains, long-term gains, and other ordinary income. Wages and self-employment income are excluded.",
 ];
 
 export const OMITTED = [
   "Local and city income taxes, state credits and phaseouts, state-specific income adjustments and itemized deductions, and special regimes such as Washington’s capital gains tax.",
-  "Credit phaseouts, refundable credit excess, AMT, Form 8960 / NIIT, qualified business income (section 199A), and other specialized regimes.",
+  "Credit phaseouts, refundable credit excess, AMT, qualified business income (section 199A), and other specialized regimes.",
   "Employer-side payroll taxes and full W-4 / state withholding worksheets (see the simplified paycheck estimator on Withholding).",
   "Qualified-dividend, collectibles, or other special capital-gain edge cases.",
 ];
@@ -23,6 +24,7 @@ export const ASSUMPTIONS = [
   "The charts show teaching-oriented flows and slices, not a literal Form 1040 line order.",
   "Planning-year figures may be directional before final IRS guidance is published.",
   "State rules come from Tax Foundation’s January 1 tables plus known retroactive changes. Married-separate and head-of-household filers use a state’s single schedule unless the state follows the federal standard deduction.",
+  "The net investment income tax uses this model's AGI and does not subtract Form 8960 investment expenses.",
 ];
 
 export const PROVENANCE =
@@ -31,7 +33,8 @@ export const PROVENANCE =
 export const GLOSSARY = [
   {
     term: "Effective tax rate",
-    definition: "In this app: federal plus state income tax, divided by total income. Payroll tax is not included.",
+    definition:
+      "In this app: federal income tax, including the net investment income tax, plus state income tax, divided by total income. Payroll tax is not included.",
   },
   {
     term: "Take-home pay",

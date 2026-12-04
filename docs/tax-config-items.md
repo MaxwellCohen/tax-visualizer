@@ -189,6 +189,7 @@ Link values for this chain are owned by the `pretaxDeductions` item in `incomeNo
 | selfEmploymentTax | — | Y | Y | — | — | Y | — |
 | sankeyHalfSeToTakeHome | — | Y | Y | — | — | — | — |
 | sankeyOrdinaryToStateTax | — | Y | Y | — | — | — | State income tax paid out of the kept deduction and ½ self-employment tax when bracket keep is not enough |
+| sankeyOrdinaryToNiit | — | Y | Y | — | — | — | NIIT paid out of the kept deduction and ½ self-employment tax when bracket keep is not enough |
 
 ---
 
@@ -206,6 +207,7 @@ For each federal **ordinary** bracket index `i` (from `taxData.federalBrackets[f
 | `bracket-{i}-keep-net` | Y | Y | — | — | — | — |
 | `bracket-{i}-payroll` | Y | Y | — | — | — | — |
 | `bracket-{i}-state` | Y | Y | — | — | — | — |
+| `bracket-{i}-niit` | Y | Y | — | — | — | — |
 
 **LTCG block** (fixed ids after the loop):
 
@@ -218,6 +220,7 @@ For each federal **ordinary** bracket index `i` (from `taxData.federalBrackets[f
 | ltcg-keep-net | Y | Y | — | — | — | — |
 | ltcg-payroll | Y | Y | — | — | — | — |
 | ltcg-state | Y | Y | — | — | — | — |
+| ltcg-niit | Y | Y | — | — | — | — |
 
 ---
 
@@ -229,6 +232,8 @@ For each federal **ordinary** bracket index `i` (from `taxData.federalBrackets[f
 | takeHomePay | — | Y | — | Y | — | Y | — |
 | federalIncomeTax | — | Y | — | Y | — | Y | — |
 | stateIncomeTax | — | Y | — | Y | — | Y | State income tax on federal AGI after the state standard deduction and exemptions (no phaseouts, credits, or local tax) |
+| netInvestmentIncome | — | Y | — | — | — | Y | Short-term gains, long-term gains, and other ordinary income (NIIT base) |
+| netInvestmentIncomeTax | — | Y | — | Y | — | Y | 3.8% of the lesser of that base and MAGI over the statutory threshold |
 | effectiveTaxRate | — | Y | — | — | — | Y | — |
 
 ---

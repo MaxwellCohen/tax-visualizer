@@ -19,7 +19,7 @@ export function makeEndingNodesConfig(_taxData: TaxYearConfig, _filingStatus: Fi
             chartStyle: { fill: "var(--color-chart-keep)", stroke: "var(--color-sankey-link-keep)" },
             labels: { default: "Take-Home Pay", compact: "Take-Home Pay" },
             description:
-                "Modeled cash after pre-tax deferrals, federal and state income tax, and payroll taxes",
+                "Modeled cash after pre-tax deferrals, federal and state income tax, net investment income tax, and payroll taxes",
             sankey: {
                 node: { row: 3, col: 4 },
             },
@@ -59,12 +59,40 @@ export function makeEndingNodesConfig(_taxData: TaxYearConfig, _filingStatus: Fi
                 hideWhenZero: true,
             },
         },
+        {
+            id: "netInvestmentIncome",
+            chartRole: "income",
+            labels: { default: "Net investment income", compact: "Investment income", summary: "Net investment income" },
+            description: "Short-term gains, long-term gains, and other ordinary income. This is the base the 3.8% surtax can reach; wages and self-employment income are left out.",
+            calculate: (_inputs, _taxData, _filingStatus, context) => context.netInvestmentIncome,
+            summary: {
+                displayOrder: 1.9,
+                format: "currency",
+                hideWhenZero: true,
+            },
+        },
+        {
+            id: "netInvestmentIncomeTax",
+            chartRole: "tax",
+            chartStyle: { fill: "var(--color-chart-tax)", stroke: "var(--color-sankey-link-tax)" },
+            labels: { default: "Net Investment Income Tax", compact: "NIIT", summary: "Net investment income tax" },
+            description: "3.8% of the lesser of modeled investment income and MAGI over the statutory threshold. Investment expenses on Form 8960 are not subtracted. Not withheld as ordinary income tax.",
+            sankey: {
+                node: { row: 6, col: 4 },
+            },
+            calculate: (_inputs, _taxData, _filingStatus, context) => context.netInvestmentIncomeTax,
+            summary: {
+                displayOrder: 4.6,
+                format: "currency",
+                hideWhenZero: true,
+            },
+        },
 
         {
             id: "effectiveTaxRate",
             chartRole: "rate",
             labels: { default: "Effective income-tax rate", compact: "Income-tax rate", summary: "Effective income-tax rate" },
-            description: "Federal plus state income tax divided by total modeled gross income (excludes payroll and self-employment tax)",
+            description: "Federal income tax, including the net investment income tax, plus state income tax, divided by total modeled gross income (excludes payroll and self-employment tax)",
             calculate: (_inputs, _taxData, _filingStatus, context) => context.effectiveTaxRate,
             summary: {
                 displayOrder: 7,

@@ -32,6 +32,7 @@ export function totalModeledTaxes(
   return (
     federalIncomeTax +
     configAmount(calculatedConfig, "stateIncomeTax") +
+    configAmount(calculatedConfig, "netInvestmentIncomeTax") +
     configAmount(calculatedConfig, "payrollTax") +
     configAmount(calculatedConfig, "selfEmploymentTax")
   );

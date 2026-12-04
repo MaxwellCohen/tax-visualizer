@@ -20,8 +20,9 @@ export function WithholdingHowItWorks() {
       <Show when={open()}>
         <ul class="mt-2 list-inside list-disc space-y-1 text-xs leading-relaxed text-muted-foreground">
           <li>
-            Annual federal tax comes from the same modeled liability as the home visualizer
-            (post-credit net).
+            Annual federal tax comes from the same modeled income-tax liability as the home
+            visualizer (post-credit). The 3.8% net investment income tax is not part of this
+            paycheck comparison.
           </li>
           <li>Each job&apos;s share = (job wages ÷ total wages) × annual federal tax.</li>
           <li>Suggested per paycheck = job share ÷ pay periods per year (52 / 26 / 24 / 12).</li>
