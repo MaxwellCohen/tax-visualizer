@@ -180,6 +180,21 @@ export function makeMekkoSliceNodesConfig(_taxData: TaxYearConfig, _filingStatus
                     : context.standardDeduction,
         },
         {
+            id: "mekkoQualifiedBusinessIncomeDeduction",
+            chartRole: "deduction",
+            chartStyle: { fill: "var(--color-sankey-link-keep)", stroke: "var(--color-sankey-link-keep)" },
+            labels: {
+                default: "Qualified business income deduction",
+                compact: "QBI deduction",
+            },
+            description: "Simplified §199A deduction shielded from ordinary taxable income",
+            mekko: {
+                row: 4,
+            },
+            calculate: (_inputs, _taxData, _filingStatus, context) =>
+                context.qualifiedBusinessIncomeDeduction,
+        },
+        {
             id: "mekkoPayrollTaxFromShield",
             chartRole: "payrollTax",
             chartStyle: { fill: "var(--color-chart-tax)", stroke: "var(--color-chart-tax)" },
