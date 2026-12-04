@@ -144,6 +144,7 @@ export function getOpenApiDocument() {
                   description: "Ordinary income still taxed at federalMarginalRate. Null in the top bracket.",
                 },
                 stateMarginalRate: rate,
+                wageMarginalRate: rate,
               },
             },
             shareUrl: { type: "string", description: "Relative app URL reproducing the scenario" },

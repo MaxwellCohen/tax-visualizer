@@ -2,7 +2,13 @@ import { describe, expect, it } from "vitest";
 import { getStateYearValues } from "~/lib/config/states/index";
 import { evaluateTaxScenario } from "~/lib/tax/calc/taxEvaluation";
 import { newIncomeSource } from "~/lib/tax/calc/labeledAmountSource";
-import { nextFederalSlice, nextStateRate, ordinaryMarginalFromContext, unusedStateDeductions } from "~/lib/tax/calc/marginalRate";
+import {
+  nextFederalSlice,
+  nextStateRate,
+  ordinaryMarginalFromContext,
+  unusedStateDeductions,
+  wageMarginalFromContext,
+} from "~/lib/tax/calc/marginalRate";
 import { scheduleFor } from "~/lib/tax/calc/stateIncomeTax";
 import { getTaxYearConfig } from "~/lib/tax/data/accessors.impl";
 import type { FilingStatus } from "~/lib/tax/data/types";
@@ -86,5 +92,26 @@ describe("nextStateRate", () => {
     expect(
       nextStateRate(scheduleFor(entry, "single"), context.state.taxableIncome, unusedStateDeductions(context)),
     ).toBe(0.093);
+  });
+});
+
+describe("wageMarginalFromContext", () => {
+  it("adds employee Social Security and Medicare to the federal ordinary rate", () => {
+    const context = scenario("single", [{ kind: "income-ordinary-wages-spouse1", amount: 90_000 }]);
+    expect(wageMarginalFromContext(context)).toBeCloseTo(0.22 + 0.062 + 0.0145, 5);
+  });
+
+  it("includes California's next-dollar rate for a CA wage earner", () => {
+    const context = scenario("single", [{ kind: "income-ordinary-wages-spouse1", amount: 90_000 }], "CA");
+    expect(wageMarginalFromContext(context)).toBeCloseTo(0.22 + 0.093 + 0.062 + 0.0145, 5);
+  });
+
+  it("drops Social Security once spouse-1 FICA wages reach the wage base", () => {
+    const context = scenario("single", [{ kind: "income-ordinary-wages-spouse1", amount: 200_000 }]);
+    // At the Additional Medicare threshold, the next dollar also picks up the 0.9% surtax.
+    expect(wageMarginalFromContext(context)).toBeCloseTo(
+      ordinaryMarginalFromContext(context).rate + 0.0145 + 0.009,
+      5,
+    );
   });
 });

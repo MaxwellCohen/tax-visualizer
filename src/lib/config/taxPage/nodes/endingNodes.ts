@@ -1,7 +1,9 @@
 /** Ending metrics: take-home pay, federal and state income tax, marginal rates, effective tax rate. */
-import { getStateYearValues } from "~/lib/config/states/index";
-import { ordinaryMarginalFromContext, nextStateRate, unusedStateDeductions } from "~/lib/tax/calc/marginalRate";
-import { scheduleFor } from "~/lib/tax/calc/stateIncomeTax";
+import {
+  ordinaryMarginalFromContext,
+  stateMarginalFromContext,
+  wageMarginalFromContext,
+} from "~/lib/tax/calc/marginalRate";
 import type { FilingStatus, TaxYearConfig } from "~/lib/tax/data/types";
 import type { ConfigItem } from "../types";
 
@@ -158,18 +160,22 @@ export function makeEndingNodesConfig(_taxData: TaxYearConfig, _filingStatus: Fi
             chartRole: "rate",
             labels: { default: "Next state dollar", compact: "Next state $", summary: "Next state dollar" },
             description: "State income-tax rate on the next dollar of state taxable income. Hidden when that rate is zero.",
-            calculate: (_inputs, _taxData, _filingStatus, context) => {
-                if (context.state.residenceState === "none" || !context.state.modeled) return 0;
-                const entry = getStateYearValues(context.metrics.taxYear)?.[context.state.residenceState];
-                if (!entry) return 0;
-                return nextStateRate(
-                    scheduleFor(entry, context.filingStatus),
-                    context.state.taxableIncome,
-                    unusedStateDeductions(context),
-                );
-            },
+            calculate: (_inputs, _taxData, _filingStatus, context) => stateMarginalFromContext(context),
             summary: {
                 displayOrder: 7.3,
+                format: "percent",
+                hideWhenZero: true,
+            },
+        },
+        {
+            id: "wageMarginalRate",
+            chartRole: "rate",
+            labels: { default: "Next W-2 dollar", compact: "Next W-2 $", summary: "Next W-2 dollar" },
+            description:
+                "Combined tax on the next dollar of spouse-1 W-2 wages: federal ordinary income tax, state income tax, employee Social Security while under that spouse's wage base, Medicare, and Additional Medicare when household Medicare compensation is already over the threshold. Hidden when there are no W-2 wages.",
+            calculate: (_inputs, _taxData, _filingStatus, context) => wageMarginalFromContext(context),
+            summary: {
+                displayOrder: 7.4,
                 format: "percent",
                 hideWhenZero: true,
             },

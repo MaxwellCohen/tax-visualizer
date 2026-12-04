@@ -41,6 +41,11 @@ export type ScenarioSummary = {
     federalBracketRoom: number | null;
     /** State income-tax rate on the next dollar of state taxable income. 0 when no state tax applies. */
     stateMarginalRate: number;
+    /**
+     * Combined tax on the next dollar of spouse-1 W-2 wages (federal ordinary + state + employee
+     * Social Security / Medicare / Additional Medicare). 0 when there are no W-2 wages.
+     */
+    wageMarginalRate: number;
   };
   /** Relative app link with readable query params that reproduces this scenario. */
   shareUrl: string;
@@ -113,6 +118,7 @@ function summarizeScenario(input: ScenarioInput): ScenarioSummary {
       federalMarginalRate: round4(v("ordinaryMarginalRate")),
       federalBracketRoom: v("ordinaryBracketRoom") > 0 ? round2(v("ordinaryBracketRoom")) : null,
       stateMarginalRate: round4(v("stateMarginalRate")),
+      wageMarginalRate: round4(v("wageMarginalRate")),
     },
     shareUrl: scenarioShareUrl(input),
     warnings,

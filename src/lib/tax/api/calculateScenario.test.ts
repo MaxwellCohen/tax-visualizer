@@ -19,6 +19,7 @@ describe("calculateScenario", () => {
     expect(s.takeHomePay).toBe(72_145);
     expect(s.rates.federalMarginalRate).toBe(0.22);
     expect(s.rates.federalBracketRoom).toBe(31_800);
+    expect(s.rates.wageMarginalRate).toBeCloseTo(0.22 + 0.062 + 0.0145, 5);
     expect(s.rates.effectiveTotalTaxRate).toBeCloseTo(17_855 / 90_000, 4);
     expect(s.shareUrl).toBe("/?year=2026&filingStatus=single&wages=90000");
     expect(s.warnings).toEqual([]);

@@ -1,6 +1,8 @@
-import type { TaxEvaluationContext } from "~/lib/tax/calc/taxEvaluation";
-import type { FederalTaxBracket } from "~/lib/tax/data/types";
+import { getStateYearValues } from "~/lib/config/states/index";
 import type { StateBracketRow } from "~/lib/config/states/types";
+import type { TaxEvaluationContext } from "~/lib/tax/calc/taxEvaluation";
+import { scheduleFor } from "~/lib/tax/calc/stateIncomeTax";
+import type { FederalTaxBracket } from "~/lib/tax/data/types";
 
 export type MarginalSlice = {
   /** Rate on the next dollar. */
@@ -71,4 +73,41 @@ export function unusedStateDeductions(context: TaxEvaluationContext): number {
   if (context.state.taxableIncome > 0) return 0;
   const shield = context.state.standardDeduction + context.state.exemptions + context.state.federalIncomeTaxDeduction;
   return Math.max(0, shield - context.state.startingIncome);
+}
+
+export function stateMarginalFromContext(context: TaxEvaluationContext): number {
+  if (context.state.residenceState === "none" || !context.state.modeled) return 0;
+  const entry = getStateYearValues(context.metrics.taxYear)?.[context.state.residenceState];
+  if (!entry) return 0;
+  return nextStateRate(
+    scheduleFor(entry, context.filingStatus),
+    context.state.taxableIncome,
+    unusedStateDeductions(context),
+  );
+}
+
+/**
+ * Combined tax on the next dollar of spouse-1 W-2 wages: federal ordinary income tax,
+ * state income tax, employee Social Security (while under that spouse's wage base),
+ * Medicare, and Additional Medicare when household Medicare compensation is already over the threshold.
+ */
+export function wageMarginalFromContext(context: TaxEvaluationContext): number {
+  if (context.metrics.income.wages <= 0) return 0;
+  const { payroll } = context.taxData;
+  const federal = ordinaryMarginalFromContext(context).rate;
+  const state = stateMarginalFromContext(context);
+  const ss =
+    context.metrics.income.ficaWagesSpouse1 < payroll.socialSecurityWageBase
+      ? payroll.socialSecurityRate
+      : 0;
+  const medicare = payroll.medicareRate;
+  const medicareCompensation =
+    context.metrics.income.ficaWagesSpouse1 +
+    context.metrics.income.ficaWagesSpouse2 +
+    Math.max(0, context.metrics.income.selfEmployment) * payroll.selfEmploymentNetEarningsFactor;
+  const additionalMedicare =
+    medicareCompensation >= payroll.additionalMedicareThreshold[context.filingStatus]
+      ? payroll.additionalMedicareRate
+      : 0;
+  return federal + state + ss + medicare + additionalMedicare;
 }
