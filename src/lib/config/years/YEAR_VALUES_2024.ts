@@ -1,6 +1,6 @@
 // fallow-ignore-file code-duplication
 import type { YearValues } from "../types";
-import { buildBrackets, buildLtcgBrackets, THRESHOLDS_200K_250K_125K_200K, THRESHOLDS_200K_400K_200K_200K } from "./shared";
+import { buildBrackets, buildLtcgBrackets, THRESHOLDS_200K_250K_125K_200K, THRESHOLDS_200K_400K_200K_200K, SAVERS_CREDIT_2024 } from "./shared";
 
 export const YEAR_VALUES_2024: YearValues = {
   year: 2024,
@@ -25,4 +25,5 @@ export const YEAR_VALUES_2024: YearValues = {
   niitRate: 0.038,
   niitThreshold: THRESHOLDS_200K_250K_125K_200K,
   childTaxCreditPhaseout: THRESHOLDS_200K_400K_200K_200K,
+  saversCreditPhaseout: SAVERS_CREDIT_2024,
 };
