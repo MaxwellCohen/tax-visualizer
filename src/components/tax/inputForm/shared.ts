@@ -26,11 +26,12 @@ export function incomeKindSelectOptions(items: ConfigItem[], isMarriedJoint: boo
   });
 }
 
+/** Accepts plain numbers and amounts pasted from paystubs, such as "$80,000" or "80,000.50". */
 export function parseCurrencyInput(rawValue: string): number {
-  const parsed = Number(rawValue);
-  if (!Number.isFinite(parsed) || parsed < 0) {
-    return 0;
-  }
+  const cleaned = rawValue.trim().replace(/[$,\s]/g, "");
+  if (cleaned === "" || cleaned === ".") return 0;
+  const parsed = Number(cleaned);
+  if (!Number.isFinite(parsed) || parsed < 0) return 0;
   return parsed;
 }
 

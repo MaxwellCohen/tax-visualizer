@@ -34,7 +34,9 @@ export function FormCurrencyInput(props: Props) {
 
   return (
     <input
-      type="number"
+      type="text"
+      inputmode="decimal"
+      autocomplete="off"
       class={`${inputClass} bg-input text-foreground`}
       value={draft() ?? String(props.value)}
       min={props.min ?? "0"}

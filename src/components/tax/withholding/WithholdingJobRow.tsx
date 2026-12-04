@@ -54,7 +54,9 @@ export function WithholdingJobRow(props: WithholdingJobRowProps) {
         <label class={`${labelClass} text-muted-foreground`}>
           Federal withheld per paycheck (optional)
           <input
-            type="number"
+            type="text"
+            inputmode="decimal"
+            autocomplete="off"
             class={`${inputClass} bg-input text-foreground`}
             value={withheldValue()}
             min="0"
