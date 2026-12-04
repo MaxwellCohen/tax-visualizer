@@ -7,7 +7,7 @@ Supported tax years: 2023, 2024, 2025, 2026, 2027. Filing statuses: `single`, `m
 ## What is modeled
 
 - Federal ordinary income tax brackets and the standard deduction for each filing status and year.
-- Long-term capital gains and qualified dividends at 0% / 15% / 20% stacked on ordinary taxable income. Capital losses (negative STCG/LTCG amounts) net against gains; a leftover net loss offsets other ordinary income up to $3,000 ($1,500 MFS). Carryforwards are not modeled.
+- Long-term capital gains and qualified dividends at 0% / 15% / 20% stacked on ordinary taxable income. Capital losses (negative STCG/LTCG amounts) net against gains; a leftover net loss offsets other ordinary income up to $3,000 ($1,500 MFS). Prior-year capital loss carryforward can be entered (`lossCarryforward`); unused loss is shown for next year.
 - Employee payroll taxes on W-2 wages: Social Security (with the wage base) and Medicare (with Additional Medicare).
 - Self-employment tax on 1099 income, with the deductible half of SE tax, plus a simplified §199A QBI deduction (20% of SE income after half-SE, limited to 20% of ordinary taxable income; SSTB / wage / UBIA limits not modeled).
 - Pre-tax payroll benefits (401(k)/403(b)/457(b), catch-up, HSA, FSA, commuter), deductible traditional IRA, and itemized deductions (SALT with cap, medical, mortgage interest, charity).

@@ -244,8 +244,17 @@ export function buildScenarioMetrics(rows: TaxFormRow[]): ScenarioMetrics {
   const rawQualifiedDividends = Math.max(0, findScenarioAmountById(rows, "qualifiedDividends"));
   const rawLongTermDispositions =
     findScenarioAmountById(rows, "income-longTermCapGains") - rawQualifiedDividends;
+  const priorCapitalLossCarryforward = Math.max(
+    0,
+    findScenarioAmountById(rows, "capitalLossCarryforward"),
+  );
   const nonCapitalOrdinary = findScenarioAmountById(rows, "income-ordinary") - rawShortTerm;
-  const capital = netCapitalGains(rawShortTerm, rawLongTermDispositions, filingStatus);
+  // Prior-year carryforward is modeled as additional long-term loss character.
+  const capital = netCapitalGains(
+    rawShortTerm,
+    rawLongTermDispositions - priorCapitalLossCarryforward,
+    filingStatus,
+  );
   const ordinary = nonCapitalOrdinary + capital.ordinaryCapitalGains;
   const longTermCapGains = capital.preferentialCapitalGains + rawQualifiedDividends;
   const allPretax = findScenarioAmountById(pretaxRows, "input-pretax");
@@ -285,12 +294,9 @@ export function buildScenarioMetrics(rows: TaxFormRow[]): ScenarioMetrics {
       longTermCapGains,
       capitalLossDeduction: capital.capitalLossDeduction,
       unusedCapitalLoss: capital.unusedCapitalLoss,
-      // Economic total includes unused capital loss (cash already gone); tax uses capitalLossDeduction only.
-      total:
-        ordinary +
-        longTermCapGains -
-        capital.capitalLossDeduction -
-        capital.unusedCapitalLoss,
+      // This-year cash total (signed ST/LT dispositions + dividends). Prior-year carryforward
+      // affects tax via capitalLossDeduction but is not this year's cash outflow.
+      total: nonCapitalOrdinary + rawShortTerm + rawLongTermDispositions + rawQualifiedDividends,
     },
     pretax: {
       electiveDeferrals401kFamilyExcludingCatchUp: sumPretaxKinds(pretaxRows, (kind) =>

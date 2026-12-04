@@ -114,4 +114,17 @@ describe("capital loss in tax evaluation", () => {
     expect(ctx.metrics.income.unusedCapitalLoss).toBe(7_000);
     expect(ctx.adjustedGrossIncome).toBe(47_000);
   });
+
+  it("applies a prior-year capital loss carryforward against this year's income", () => {
+    const result = calculateScenario({
+      year: 2026,
+      filingStatus: "single",
+      lineItems: { wages: 50_000, lossCarryforward: 10_000 },
+    });
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.value.grossIncome).toBe(50_000);
+    expect(result.value.adjustedGrossIncome).toBe(47_000);
+    expect(result.value.taxableIncome).toBe(30_900);
+  });
 });

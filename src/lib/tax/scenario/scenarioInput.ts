@@ -39,6 +39,7 @@ export const LINE_ITEM_ALIASES: Readonly<Record<string, string>> = {
   stcg2: "income-ordinary-shortTermCapGains-shortTermCapGains-spouse2",
   ltcg: "income-longTermCapGains-longTermCapGains-spouse1",
   ltcg2: "income-longTermCapGains-longTermCapGains-spouse2",
+  lossCarryforward: "income-capitalLossCarryforward-priorYear",
   qdiv: "income-longTermCapGains-qualifiedDividends-spouse1",
   qdiv2: "income-longTermCapGains-qualifiedDividends-spouse2",
   otherIncome: "income-ordinary-other-other-spouse1",

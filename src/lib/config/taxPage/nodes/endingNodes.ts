@@ -110,7 +110,8 @@ export function makeEndingNodesConfig(_taxData: TaxYearConfig, _filingStatus: Fi
             id: "unusedCapitalLoss",
             chartRole: "deduction",
             labels: { default: "Unused capital loss", compact: "Unused loss", summary: "Unused capital loss" },
-            description: "Net capital loss beyond this year's ordinary-income offset. Carryforwards are not modeled.",
+            description:
+                "Net capital loss beyond this year's ordinary-income offset. Enter this amount as next year's prior-year capital loss carryforward to continue the Schedule D chain.",
             calculate: (_inputs, _taxData, _filingStatus, context) => context.metrics.income.unusedCapitalLoss,
             summary: {
                 displayOrder: 2.6,
