@@ -49,10 +49,18 @@ function parseSettingRow(row: Record<string, unknown>): TaxFormRow | null {
       return typeof row.value === "number" && Number.isFinite(row.value)
         ? { type: "setting", id: row.id, value: row.value }
         : null;
-    case "useItemizedDeductions":
-      return typeof row.value === "boolean"
-        ? { type: "setting", id: "useItemizedDeductions", value: row.value }
-        : null;
+    case "useItemizedDeductions": {
+      if (row.value === true || row.value === "itemized") {
+        return { type: "setting", id: "useItemizedDeductions", value: "itemized" };
+      }
+      if (row.value === "auto") {
+        return { type: "setting", id: "useItemizedDeductions", value: "auto" };
+      }
+      if (row.value === false || row.value === "standard") {
+        return { type: "setting", id: "useItemizedDeductions", value: "standard" };
+      }
+      return null;
+    }
     default:
       return null;
   }

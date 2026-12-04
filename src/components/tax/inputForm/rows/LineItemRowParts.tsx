@@ -5,6 +5,7 @@ import { FormFieldValidationMessage } from "~/components/tax/inputForm/controls/
 import { FormStyledSelect } from "~/components/tax/inputForm/controls/FormStyledSelect";
 import {
   inputClass,
+  kindAllowsNegativeAmount,
   pretaxFieldCaptionClass,
   taxInputFormLineItemDetailRowTdClass,
   taxInputFormTableTdActions,
@@ -60,6 +61,7 @@ export function LineItemAmountCell(props: {
   amountError: Accessor<string | undefined>;
   onAmountChange: (n: number) => void;
   errorId?: string;
+  kind?: string;
 }) {
   return (
     <td class={taxInputFormTableTdLabeled} data-label="Amount">
@@ -68,6 +70,7 @@ export function LineItemAmountCell(props: {
           value={props.value}
           onInput={props.onAmountChange}
           onBlur={() => {}}
+          allowNegative={kindAllowsNegativeAmount(props.kind)}
           ariaLabel="Amount"
           error={props.amountError()}
           errorId={props.errorId}
@@ -84,6 +87,8 @@ export function LineItemRemoveActionsCell(props: {
   canRemove: boolean;
   onRemove: () => void;
   entity: LineItemRemoveEntity;
+  /** Distinguishes this row for assistive tech, e.g. "W-2 wages, $80,000". */
+  ariaLabelDetail?: string;
 }) {
   const removeTitle = () =>
     props.canRemove
@@ -93,6 +98,11 @@ export function LineItemRemoveActionsCell(props: {
       : props.entity === "source"
         ? "Keep at least one row"
         : "Keep at least one line";
+  const ariaLabel = () => {
+    const detail = props.ariaLabelDetail?.trim();
+    const base = removeTitle();
+    return detail ? `${base}: ${detail}` : base;
+  };
 
   return (
     <td class={taxInputFormTableTdActions}>
@@ -101,6 +111,7 @@ export function LineItemRemoveActionsCell(props: {
         class="rounded-md border border-border px-2.5 py-2 text-xs font-medium text-muted-foreground"
         disabled={!props.canRemove}
         title={removeTitle()}
+        aria-label={ariaLabel()}
         onClick={() => props.onRemove()}
       >
         Remove

@@ -31,8 +31,8 @@ export function makeIncomeNodesConfig(_taxData: TaxYearConfig, _filingStatus: Fi
         {
             id: "longTermCapGains",
             chartStyle: { fill: "var(--color-chart-ltcg)", stroke: "var(--color-sankey-link)" },
-            labels: { default: "Long-Term Capital Gains" },
-            description: "Long-term capital gains eligible for LTCG rates",
+            labels: { default: "Long-term gains & qualified dividends", compact: "LTCG & dividends" },
+            description: "Long-term capital gains and qualified dividends eligible for preferential rates",
             sankey: {
                 node: { row: 2, col: 1 },
                 links: [

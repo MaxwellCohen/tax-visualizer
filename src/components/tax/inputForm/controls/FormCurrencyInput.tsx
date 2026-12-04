@@ -8,6 +8,8 @@ type Props = {
   onBlur?: () => void;
   min?: string;
   step?: string;
+  /** Allow net capital losses and other signed amounts. */
+  allowNegative?: boolean;
   /** When set, used instead of a wrapping `<label>` (e.g. table cells with column headers). */
   ariaLabel?: string;
   error?: string;
@@ -19,7 +21,8 @@ export function FormCurrencyInput(props: Props) {
   const [draft, setDraft] = createSignal<string | undefined>(undefined);
 
   const commitValue = (raw: string) => {
-    props.onInput(raw === "" ? 0 : parseCurrencyInput(raw));
+    const parsed = raw === "" ? 0 : parseCurrencyInput(raw);
+    props.onInput(props.allowNegative ? parsed : Math.max(0, parsed));
   };
 
   const onBlur = () => {
@@ -34,10 +37,12 @@ export function FormCurrencyInput(props: Props) {
 
   return (
     <input
-      type="number"
+      type="text"
+      inputmode="decimal"
+      autocomplete="off"
       class={`${inputClass} bg-input text-foreground`}
       value={draft() ?? String(props.value)}
-      min={props.min ?? "0"}
+      min={props.min ?? (props.allowNegative ? undefined : "0")}
       step={props.step ?? "1"}
       aria-label={props.ariaLabel}
       aria-invalid={props.error ? "true" : undefined}

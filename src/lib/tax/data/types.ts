@@ -75,6 +75,8 @@ export type TaxYearConfig = {
   federalTaxCreditDefaults: Record<string, number>;
   /** Form 8960-style NIIT rate and MAGI thresholds (from year config / `YearValues`). */
   niit: NiitRules;
+  /** MAGI phaseout start for the child tax credit and credit for other dependents. */
+  childTaxCreditPhaseout: FilingStatusRecord<number>;
   status?: "final" | "planning";
 };
 

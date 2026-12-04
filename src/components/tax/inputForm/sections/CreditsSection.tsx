@@ -25,7 +25,8 @@ export function CreditsSection() {
 
   const creditsTotal = createMemo(() => {
     const td = taxData();
-    const dependentCredits = td ? childTaxCredit(taxInput().rows, td) : 0;
+    // Pass filing status so MAGI uses the same evaluation path as results (cached metrics).
+    const dependentCredits = td ? childTaxCredit(taxInput().rows, td, filingStatus()) : 0;
     return dependentCredits + sumLabeledAmountSources(calc().federalTaxCredits);
   });
 

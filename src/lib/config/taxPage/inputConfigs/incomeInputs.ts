@@ -1,7 +1,7 @@
 /** Income inputs: W-2, 1099, STCG, LTCG, other ordinary. */
 import type { FilingStatus, TaxYearConfig } from "~/lib/tax/data/types";
 import type { ConfigItem } from "../types";
-import { nonNegativeValidator } from "../inputValidators";
+import { capitalGainOrLossValidator, nonNegativeValidator } from "../inputValidators";
 
 export function makeIncomeInputsConfig(_taxData: TaxYearConfig, _filingStatus: FilingStatus): ConfigItem[] {
     return [
@@ -40,8 +40,12 @@ export function makeIncomeInputsConfig(_taxData: TaxYearConfig, _filingStatus: F
         {
             id: "income-ordinary-shortTermCapGains",
             labels: { default: "Short-Term Capital Gains", compact: "STCG" },
-            description: "Capital gains held one year or less",
+            description: "Capital gains or losses held one year or less. Enter a loss as a negative amount.",
             taxTreatment: "shortTermCapGains",
+            kindDetail: {
+                modelingNote:
+                    "Net short-term and long-term results cancel first. A leftover net capital loss offsets other ordinary income up to $3,000 ($1,500 if married filing separately). Unused loss is not carried forward.",
+            },
             input: { 
                 category: "income",
                 displayOrder: 3, 
@@ -50,7 +54,7 @@ export function makeIncomeInputsConfig(_taxData: TaxYearConfig, _filingStatus: F
                     { key: "income-ordinary-shortTermCapGains-shortTermCapGains-spouse1", labelSingle: "Short-Term Capital Gains", labelJoint: "Short-Term Capital Gains (spouse 1)" },
                     { key: "income-ordinary-shortTermCapGains-shortTermCapGains-spouse2", labelSingle: "Short-Term Capital Gains (2)", labelJoint: "Short-Term Capital Gains (spouse 2)" },
                 ],
-                validate: nonNegativeValidator,
+                validate: capitalGainOrLossValidator,
             },
         },
         {
@@ -72,8 +76,12 @@ export function makeIncomeInputsConfig(_taxData: TaxYearConfig, _filingStatus: F
         {
             id: "income-longTermCapGains",
             labels: { default: "Long-Term Capital Gains", compact: "LTCG" },
-            description: "Capital gains held longer than one year",
+            description: "Capital gains or losses held longer than one year. Enter a loss as a negative amount.",
             taxTreatment: "longTermCapGains",
+            kindDetail: {
+                modelingNote:
+                    "Net short-term and long-term results cancel first. A leftover net capital loss offsets other ordinary income up to $3,000 ($1,500 if married filing separately). Unused loss is not carried forward.",
+            },
             input: { 
                 category: "income",
                 displayOrder: 4, 
@@ -81,6 +89,22 @@ export function makeIncomeInputsConfig(_taxData: TaxYearConfig, _filingStatus: F
                 subcategories: [
                     { key: "income-longTermCapGains-longTermCapGains-spouse1", labelSingle: "Long-Term Capital Gains", labelJoint: "Long-Term Capital Gains (spouse 1)" },
                     { key: "income-longTermCapGains-longTermCapGains-spouse2", labelSingle: "Long-Term Capital Gains (2)", labelJoint: "Long-Term Capital Gains (spouse 2)" },
+                ],
+                validate: capitalGainOrLossValidator,
+            },
+        },
+        {
+            id: "income-qualifiedDividends",
+            labels: { default: "Qualified Dividends", compact: "Qual. dividends" },
+            description: "Dividends taxed at the same 0% / 15% / 20% rates as long-term capital gains",
+            taxTreatment: "longTermCapGains",
+            input: {
+                category: "income",
+                displayOrder: 4.5,
+                inputType: "currency",
+                subcategories: [
+                    { key: "income-longTermCapGains-qualifiedDividends-spouse1", labelSingle: "Qualified Dividends", labelJoint: "Qualified Dividends (spouse 1)" },
+                    { key: "income-longTermCapGains-qualifiedDividends-spouse2", labelSingle: "Qualified Dividends (2)", labelJoint: "Qualified Dividends (spouse 2)" },
                 ],
                 validate: nonNegativeValidator,
             },

@@ -37,6 +37,8 @@ export type YearValues = {
   };
   niitRate: number;
   niitThreshold: Record<FilingStatus, number>;
+  /** MAGI phaseout start for the child tax credit and credit for other dependents. */
+  childTaxCreditPhaseout: Record<FilingStatus, number>;
 };
 
 export type ValidationContext = {

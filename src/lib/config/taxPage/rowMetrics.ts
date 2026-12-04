@@ -1,5 +1,7 @@
 import type { TaxFormRow } from "~/lib/tax/form/types";
 import { FilingStatus, TaxYearConfig } from "~/lib/tax/data/types";
+import { childAndOtherDependentCredit } from "~/lib/tax/calc/childTaxCredit";
+import { evaluateTaxScenario, type TaxEvaluationContext } from "~/lib/tax/calc/taxEvaluation";
 import { buildScenarioMetrics } from "~/lib/tax/calc/scenarioMetrics";
 
 export const wageIncomeSpouse1 = (inputs: TaxFormRow[]) => buildScenarioMetrics(inputs).income.wagesSpouse1;
@@ -19,12 +21,27 @@ export const _hsa = (inputs: TaxFormRow[]) => buildScenarioMetrics(inputs).preta
 export const otherPretax = (inputs: TaxFormRow[]) => buildScenarioMetrics(inputs).pretax.other;
 export const allPretax = (inputs: TaxFormRow[]) => buildScenarioMetrics(inputs).pretax.all;
 export const traditionalIra = (inputs: TaxFormRow[]) => buildScenarioMetrics(inputs).pretax.traditionalIra;
-const qualifyingChildren = (inputs: TaxFormRow[]) => Math.max(0, buildScenarioMetrics(inputs).qualifyingChildren);
-const otherDependents = (inputs: TaxFormRow[]) => Math.max(0, buildScenarioMetrics(inputs).otherDependents);
-export const childTaxCredit = (inputs: TaxFormRow[], taxData: TaxYearConfig) => {
-    const childCredit = taxData.federalTaxCreditDefaults.childTaxCredit ?? 0;
-    const otherDependentCredit = taxData.federalTaxCreditDefaults.creditForOtherDependents ?? 0;
-    return (qualifyingChildren(inputs) * childCredit) + (otherDependents(inputs) * otherDependentCredit);
+export const childTaxCredit = (
+    inputs: TaxFormRow[],
+    taxData: TaxYearConfig,
+    filingStatus?: FilingStatus,
+    context?: TaxEvaluationContext,
+) => {
+    const metrics = buildScenarioMetrics(inputs);
+    const status = filingStatus ?? metrics.filingStatus;
+    // Prefer the evaluation AGI (after ½ SE and capital-loss offset). Fallback evaluates once.
+    const magi =
+        context?.adjustedGrossIncome ??
+        evaluateTaxScenario(inputs, taxData, status, metrics).adjustedGrossIncome;
+    return childAndOtherDependentCredit({
+        qualifyingChildren: metrics.qualifyingChildren,
+        otherDependents: metrics.otherDependents,
+        childCreditPer: taxData.federalTaxCreditDefaults.childTaxCredit ?? 0,
+        otherDependentCreditPer: taxData.federalTaxCreditDefaults.creditForOtherDependents ?? 0,
+        magi,
+        filingStatus: status,
+        phaseoutThreshold: taxData.childTaxCreditPhaseout,
+    });
 };
 export const educationCredits = (inputs: TaxFormRow[]) => buildScenarioMetrics(inputs).credits.education;
 export const retirementSavingsContributions = (inputs: TaxFormRow[]) =>

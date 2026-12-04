@@ -27,7 +27,7 @@ const wagesOnlyMfj2026: TaxFormData = {
       label: "",
       amount: 0,
     },
-    { type: "setting", id: "useItemizedDeductions", value: false },
+    { type: "setting", id: "useItemizedDeductions", value: "standard" },
     { type: "deduction", id: "3", kind: "deduction-salt-salt", label: "", amount: 0 },
     {
       type: "credit",
@@ -47,6 +47,10 @@ describe("headlineMetricsFromCalculatedConfig", () => {
     const taxes = metrics[0];
     expect(taxes?.label).toBe("Federal income & payroll taxes");
     expect(taxes?.value).toBe(17_980 + 12_393);
+    expect(metrics.find((metric) => metric.label === "Next W-2 dollar")?.value).toBeCloseTo(
+      0.22 + 0.062 + 0.0145,
+      5,
+    );
     expect(totalModeledTaxes(cc, "allTaxes")).toBe(taxes?.value);
   });
 

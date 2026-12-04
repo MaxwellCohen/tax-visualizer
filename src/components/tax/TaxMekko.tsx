@@ -39,6 +39,8 @@ function MekkoSummary(props: { data: MekkoChartData }) {
       </div>
       <div class="mb-2 text-center text-[9px] text-faint-foreground">
         {`Payroll tax ${money.format(d.payrollTax)}${
+          d.netInvestmentIncomeTax > 0 ? ` · NIIT ${money.format(d.netInvestmentIncomeTax)}` : ""
+        }${
           d.federalTaxCreditsApplied > 0
             ? ` · Federal credits applied ${money.format(d.federalTaxCreditsApplied)}`
             : ""
@@ -56,7 +58,7 @@ function MekkoSummary(props: { data: MekkoChartData }) {
             {summary.takeHomeShare ? pct.format(summary.takeHomeShare) : ""}
           </div>
           <div
-            class="flex items-center justify-center bg-chart-pretax text-[10px]"
+            class="flex items-center justify-center bg-chart-pretax text-[10px] text-mekko-segment-label"
             style={{ width: `${summary.pretaxShare * 100}%` }}
             title={`Payroll pre-tax & deductible IRA ${money.format(summary.pretaxTotal)} (${pct.format(summary.pretaxShare)})`}
           >

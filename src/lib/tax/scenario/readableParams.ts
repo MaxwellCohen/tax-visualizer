@@ -55,13 +55,13 @@ export function clearedReadableScenarioParams(params: Record<string, unknown>): 
   );
 }
 
-/** Accepts `90000`, `90,000`, `90_000`, `$90000`; returns null for anything else. */
+/** Accepts `90000`, `90,000`, `-5,000`, `90_000`, `$90000`; returns null for anything else. */
 export function parseReadableAmount(raw: string | undefined): number | null {
   if (raw == null) return null;
   const cleaned = raw.trim().replace(/^\$/, "").replace(/[,_]/g, "");
-  if (cleaned === "") return null;
+  if (cleaned === "" || cleaned === "-") return null;
   const value = Number(cleaned);
-  return Number.isFinite(value) && value >= 0 ? value : null;
+  return Number.isFinite(value) ? value : null;
 }
 
 function parseCount(raw: string | undefined): number {
@@ -102,7 +102,10 @@ export function parseReadableScenarioParams(
     state: isStateCode(stateParam) ? stateParam : "none",
     qualifyingChildren: parseCount(params[READABLE_SETTING_PARAMS.qualifyingChildren]),
     otherDependents: parseCount(params[READABLE_SETTING_PARAMS.otherDependents]),
-    itemize: itemizeParam === "1" || itemizeParam === "true" || itemizeParam === "yes",
+    itemize:
+      itemizeParam === "auto"
+        ? "auto"
+        : itemizeParam === "1" || itemizeParam === "true" || itemizeParam === "yes",
     lineItems,
   };
 }
@@ -127,7 +130,8 @@ export function scenarioInputToSearchParams(input: ScenarioInput): URLSearchPara
   if (input.otherDependents > 0) {
     out.set(READABLE_SETTING_PARAMS.otherDependents, String(input.otherDependents));
   }
-  if (input.itemize) out.set(READABLE_SETTING_PARAMS.itemize, "1");
+  if (input.itemize === "auto") out.set(READABLE_SETTING_PARAMS.itemize, "auto");
+  else if (input.itemize) out.set(READABLE_SETTING_PARAMS.itemize, "1");
   for (const [kind, amount] of Object.entries(input.lineItems)) {
     if (amount !== 0) out.set(lineItemAlias(kind) ?? kind, String(amount));
   }

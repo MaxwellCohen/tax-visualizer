@@ -25,7 +25,7 @@ export function TaxSummaryMetric(props: MetricProps) {
     <div
       class={`rounded-lg p-2.5 sm:p-4 ${props.highlight ? "bg-accent-muted" : "bg-surface-alt"}`}
     >
-      <p class="text-[0.55rem] font-semibold uppercase tracking-[0.08em] sm:text-[0.6rem] sm:tracking-[0.12em] text-faint-foreground">
+      <p class="text-[0.65rem] font-semibold uppercase tracking-[0.08em] sm:text-[0.6rem] sm:tracking-[0.12em] text-faint-foreground">
         {props.label}
       </p>
       <p

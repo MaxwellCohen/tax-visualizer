@@ -9,6 +9,14 @@ export const THRESHOLDS_200K_250K_125K_200K: Record<FilingStatus, number> = {
   headOfHousehold: 200000,
 };
 
+/** Child tax credit / credit for other dependents MAGI phaseout (TCJA thresholds). */
+export const THRESHOLDS_200K_400K_200K_200K: Record<FilingStatus, number> = {
+  single: 200000,
+  marriedJoint: 400000,
+  marriedSeparate: 200000,
+  headOfHousehold: 200000,
+};
+
 export function buildBrackets(
   single: number[],
   marriedJoint: number[],

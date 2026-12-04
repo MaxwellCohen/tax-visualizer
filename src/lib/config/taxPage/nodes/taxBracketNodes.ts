@@ -65,7 +65,7 @@ export function getBracketItems(taxData: TaxYearConfig, filingStatus: FilingStat
             id: `${bracketId}-keep-net`,
             chartStyle: { fill: "var(--color-sankey-link-keep)", stroke: "var(--color-sankey-link-keep)" },
             labels: { default: `${rateLabel} % Keep`, compact: `${rateLabel}% Income` },
-            description: `After-tax ordinary income kept from the ${rateLabel}% bracket, after any payroll and state income tax that this band has to fund`,
+            description: `After-tax ordinary income kept from the ${rateLabel}% bracket, after any payroll, state income tax, and NIIT that this band has to fund`,
             calculate: (_inputs, _taxData, _filingStatus, context) => sharesForOrdinaryRate(context, bracket.rate).net,
         }, {
             id: `${bracketId}-payroll`,
@@ -79,6 +79,12 @@ export function getBracketItems(taxData: TaxYearConfig, filingStatus: FilingStat
             labels: { default: `${rateLabel} % State tax`, compact: `${rateLabel}% State` },
             description: `State income tax paid out of the ${rateLabel}% bracket's keep`,
             calculate: (_inputs, _taxData, _filingStatus, context) => sharesForOrdinaryRate(context, bracket.rate).state,
+        }, {
+            id: `${bracketId}-niit`,
+            chartStyle: { fill: "var(--color-chart-tax)", stroke: "var(--color-sankey-link-tax)" },
+            labels: { default: `${rateLabel} % NIIT`, compact: `${rateLabel}% NIIT` },
+            description: `Net investment income tax paid out of the ${rateLabel}% bracket's keep`,
+            calculate: (_inputs, _taxData, _filingStatus, context) => sharesForOrdinaryRate(context, bracket.rate).niit,
         }, {
             id: `${bracketId}-credits`,
             chartStyle: { fill: "var(--color-chart-credit)", stroke: "var(--color-sankey-link-credits)" },
@@ -167,7 +173,7 @@ export function getBracketItems(taxData: TaxYearConfig, filingStatus: FilingStat
         id: "ltcg-keep-net",
         chartStyle: { fill: "var(--color-sankey-link-keep)", stroke: "var(--color-sankey-link-keep)" },
         labels: { default: "LTCG Keep", compact: "LTCG Keep" },
-        description: "After-tax long-term gains kept, after any payroll and state income tax this band has to fund",
+        description: "After-tax long-term gains kept, after any payroll, state income tax, and NIIT this band has to fund",
         calculate: (_inputs, _taxData, _filingStatus, context) => takeHomeAllocation(context).ltcg.net,
     }, {
         id: "ltcg-payroll",
@@ -181,6 +187,12 @@ export function getBracketItems(taxData: TaxYearConfig, filingStatus: FilingStat
         labels: { default: "LTCG State tax", compact: "LTCG State" },
         description: "State income tax paid out of long-term gains you keep",
         calculate: (_inputs, _taxData, _filingStatus, context) => takeHomeAllocation(context).ltcg.state,
+    }, {
+        id: "ltcg-niit",
+        chartStyle: { fill: "var(--color-chart-tax)", stroke: "var(--color-sankey-link-tax)" },
+        labels: { default: "LTCG NIIT", compact: "LTCG NIIT" },
+        description: "Net investment income tax paid out of long-term gains you keep",
+        calculate: (_inputs, _taxData, _filingStatus, context) => takeHomeAllocation(context).ltcg.niit,
     });
     return items;
 }

@@ -10,7 +10,7 @@ export function make0taxIncomeNodesConfig(_taxData: TaxYearConfig, _filingStatus
             id: "standardDeduction",
             chartStyle: { fill: "var(--color-chart-deduction-node)", stroke: "var(--color-sankey-link-keep)" },
             labels: { default: "0% tax", compact: "Standard Ded." },
-            description: "Standard deduction you keep. Payroll and state income taxes are separate ribbons, so this band is only the dollars that continue to take-home.",
+            description: "Standard deduction you keep. Payroll, state income tax, and NIIT are separate ribbons, so this band is only the dollars that continue to take-home.",
             sankey: {
                 node: { row: 3, col: 3 },
                 links: [
@@ -24,7 +24,7 @@ export function make0taxIncomeNodesConfig(_taxData: TaxYearConfig, _filingStatus
             id: "itemizedDeductions",
             chartStyle: { fill: "var(--color-chart-deduction-node)", stroke: "var(--color-sankey-link-keep)" },
             labels: { default: "Itemized Deductions", compact: "Itemized Ded." },
-            description: "Itemized deductions you keep. Payroll and state income taxes are separate ribbons, so this band is only the dollars that continue to take-home.",
+            description: "Itemized deductions you keep. Payroll, state income tax, and NIIT are separate ribbons, so this band is only the dollars that continue to take-home.",
             sankey: {
                 node: { row: 3, col: 3 },
                 links: [

@@ -32,6 +32,7 @@ export function totalModeledTaxes(
   return (
     federalIncomeTax +
     configAmount(calculatedConfig, "stateIncomeTax") +
+    configAmount(calculatedConfig, "netInvestmentIncomeTax") +
     configAmount(calculatedConfig, "payrollTax") +
     configAmount(calculatedConfig, "selfEmploymentTax")
   );
@@ -78,6 +79,19 @@ export function headlineMetricsFromCalculatedConfig(
       value: effectiveRate.computedValue,
       format: "percent",
     });
+  }
+  if (taxScope === "allTaxes" && configAmount(calculatedConfig, "totalIncome") > 0) {
+    const wageMarginal = calculatedConfig.find((c) => c.id === "wageMarginalRate");
+    const ordinaryMarginal = calculatedConfig.find((c) => c.id === "ordinaryMarginalRate");
+    const marginal =
+      wageMarginal && wageMarginal.computedValue > 0 ? wageMarginal : ordinaryMarginal;
+    if (marginal) {
+      metrics.push({
+        label: marginal.labels.summary ?? marginal.labels.default,
+        value: marginal.computedValue,
+        format: "percent",
+      });
+    }
   }
   return metrics;
 }

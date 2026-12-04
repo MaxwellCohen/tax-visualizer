@@ -54,6 +54,7 @@ Authoritative phase names and order live in **`TAX_PAGE_REGISTRY_PHASES`** in [`
 | income-ordinary-shortTermCapGains | Y | — | — | — | — | — | Capital gains held one year or less |
 | income-ordinary-other | Y | — | — | — | — | — | Other ordinary income (rent, royalties, etc.) |
 | income-longTermCapGains | Y | — | — | — | — | — | Capital gains held longer than one year |
+| income-qualifiedDividends | Y | — | — | — | — | — | Dividends taxed at long-term capital-gain rates |
 
 ---
 
@@ -188,7 +189,9 @@ Link values for this chain are owned by the `pretaxDeductions` item in `incomeNo
 | sankeyOrdinaryToPayrollTax | — | Y | Y | — | — | — | — |
 | selfEmploymentTax | — | Y | Y | — | — | Y | — |
 | sankeyHalfSeToTakeHome | — | Y | Y | — | — | — | — |
-| sankeyOrdinaryToStateTax | — | Y | Y | — | — | — | State income tax paid out of the kept deduction and ½ self-employment tax when bracket keep is not enough |
+| sankeyQbiToTakeHome | — | Y | Y | — | — | — | QBI deduction dollars kept after state/NIIT share |
+| sankeyOrdinaryToStateTax | — | Y | Y | — | — | — | State income tax paid out of the kept deduction, QBI, and ½ self-employment tax when bracket keep is not enough |
+| sankeyOrdinaryToNiit | — | Y | Y | — | — | — | NIIT paid out of the kept deduction, QBI, and ½ self-employment tax when bracket keep is not enough |
 
 ---
 
@@ -206,6 +209,7 @@ For each federal **ordinary** bracket index `i` (from `taxData.federalBrackets[f
 | `bracket-{i}-keep-net` | Y | Y | — | — | — | — |
 | `bracket-{i}-payroll` | Y | Y | — | — | — | — |
 | `bracket-{i}-state` | Y | Y | — | — | — | — |
+| `bracket-{i}-niit` | Y | Y | — | — | — | — |
 
 **LTCG block** (fixed ids after the loop):
 
@@ -218,6 +222,7 @@ For each federal **ordinary** bracket index `i` (from `taxData.federalBrackets[f
 | ltcg-keep-net | Y | Y | — | — | — | — |
 | ltcg-payroll | Y | Y | — | — | — | — |
 | ltcg-state | Y | Y | — | — | — | — |
+| ltcg-niit | Y | Y | — | — | — | — |
 
 ---
 
@@ -229,7 +234,16 @@ For each federal **ordinary** bracket index `i` (from `taxData.federalBrackets[f
 | takeHomePay | — | Y | — | Y | — | Y | — |
 | federalIncomeTax | — | Y | — | Y | — | Y | — |
 | stateIncomeTax | — | Y | — | Y | — | Y | State income tax on federal AGI after the state standard deduction and exemptions (no phaseouts, credits, or local tax) |
+| netInvestmentIncome | — | Y | — | — | — | Y | Short-term gains, long-term gains, and other ordinary income (NIIT base) |
+| capitalLossDeduction | — | Y | — | — | — | Y | Net capital loss deducted from other ordinary income |
+| qualifiedBusinessIncomeDeduction | — | Y | — | — | — | Y | Simplified §199A deduction for self-employment income |
+| unusedCapitalLoss | — | Y | — | — | — | Y | Net capital loss beyond this year's ordinary-income offset |
+| netInvestmentIncomeTax | — | Y | — | Y | — | Y | 3.8% of the lesser of that base and MAGI over the statutory threshold |
 | effectiveTaxRate | — | Y | — | — | — | Y | — |
+| ordinaryMarginalRate | — | Y | — | — | — | Y | Federal rate on the next dollar of ordinary income |
+| ordinaryBracketRoom | — | Y | — | — | — | Y | Ordinary income still taxed at that rate (hidden in the top bracket) |
+| stateMarginalRate | — | Y | — | — | — | Y | State rate on the next dollar of state taxable income |
+| wageMarginalRate | — | Y | — | — | — | Y | Combined next-dollar rate on spouse-1 W-2 wages |
 
 ---
 

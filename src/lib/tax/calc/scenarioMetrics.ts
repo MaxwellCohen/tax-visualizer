@@ -8,6 +8,12 @@ import type {
   TaxFormPretaxRow,
   TaxFormRow,
 } from "~/lib/tax/form/types";
+import { netCapitalGains } from "~/lib/tax/calc/capitalNetting";
+import {
+  parseDeductionChoice,
+  resolveUseItemizedDeductions,
+  type DeductionChoice,
+} from "~/lib/tax/calc/deductionChoice";
 import {
   applyHsaHouseholdCap,
   applyPretaxCompensationCaps,
@@ -34,6 +40,9 @@ export type ScenarioMetrics = {
   taxYear: number;
   filingStatus: FilingStatus;
   residenceState: ResidenceState;
+  /** User choice: standard, itemized, or auto (larger of the two). */
+  deductionChoice: DeductionChoice;
+  /** Resolved itemize flag after applying auto. */
   useItemizedDeductions: boolean;
   qualifyingChildren: number;
   otherDependents: number;
@@ -50,9 +59,14 @@ export type ScenarioMetrics = {
     selfEmploymentSpouse1: number;
     selfEmploymentSpouse2: number;
     selfEmployment: number;
+    /** Non-capital ordinary income plus short-term character net capital gains. */
     ordinary: number;
     shortTermCapGains: number;
     longTermCapGains: number;
+    /** Net capital loss deducted from other ordinary income (≤ $3,000 / $1,500 MFS). */
+    capitalLossDeduction: number;
+    /** Net capital loss beyond the annual ordinary-income offset. */
+    unusedCapitalLoss: number;
     total: number;
   };
   pretax: {
@@ -116,13 +130,13 @@ export function getResidenceStateFromRows(rows: TaxFormRow[]): ResidenceState {
   return "none";
 }
 
-function getUseItemizedFromRows(rows: TaxFormRow[]): boolean {
+function getDeductionChoiceFromRows(rows: TaxFormRow[]): DeductionChoice {
   for (const row of rows) {
     if (row.type === "setting" && row.id === "useItemizedDeductions") {
-      return row.value;
+      return parseDeductionChoice(row.value);
     }
   }
-  return false;
+  return "standard";
 }
 
 export function findScenarioAmountById(rows: TaxFormRow[], id: string): number {
@@ -225,17 +239,32 @@ export function buildScenarioMetrics(rows: TaxFormRow[]): ScenarioMetrics {
   const seSpouse1 = selfEmploymentSpouse1FromRows(rows);
   const seSpouse2 = selfEmploymentSpouse2FromRows(rows);
   const pretaxRows = cappedPretaxRows(rows, taxYear, filingStatus);
-  const ordinary = findScenarioAmountById(rows, "income-ordinary");
+  const rawShortTerm = findScenarioAmountById(rows, "income-ordinary-shortTermCapGains");
+  // Qualified dividends share the longTermCapGains kind prefix but are not Schedule D property.
+  const rawQualifiedDividends = Math.max(0, findScenarioAmountById(rows, "qualifiedDividends"));
+  const rawLongTermDispositions =
+    findScenarioAmountById(rows, "income-longTermCapGains") - rawQualifiedDividends;
+  const nonCapitalOrdinary = findScenarioAmountById(rows, "income-ordinary") - rawShortTerm;
+  const capital = netCapitalGains(rawShortTerm, rawLongTermDispositions, filingStatus);
+  const ordinary = nonCapitalOrdinary + capital.ordinaryCapitalGains;
+  const longTermCapGains = capital.preferentialCapitalGains + rawQualifiedDividends;
   const allPretax = findScenarioAmountById(pretaxRows, "input-pretax");
-  const longTermCapGains = findScenarioAmountById(rows, "income-longTermCapGains");
-  const deductions = findScenarioAmountById(rows, "deduction-");
+  const deductions = Math.max(0, findScenarioAmountById(rows, "deduction-"));
+  const deductionChoice = getDeductionChoiceFromRows(rows);
+  const statutoryStandard = getTaxYearConfig(taxYear)?.standardDeduction[filingStatus] ?? 0;
+  const useItemizedDeductions = resolveUseItemizedDeductions(
+    deductionChoice,
+    deductions,
+    statutoryStandard,
+  );
 
   const metrics: ScenarioMetrics = {
     rows,
     taxYear,
     filingStatus,
     residenceState: getResidenceStateFromRows(rows),
-    useItemizedDeductions: getUseItemizedFromRows(rows),
+    deductionChoice,
+    useItemizedDeductions,
     qualifyingChildren: getNumericSettingFromRows(rows, "qualifyingChildren"),
     otherDependents: getNumericSettingFromRows(rows, "otherDependents"),
     incomeSources: incomeSourcesFromRows(rows),
@@ -252,9 +281,16 @@ export function buildScenarioMetrics(rows: TaxFormRow[]): ScenarioMetrics {
       selfEmploymentSpouse2: seSpouse2,
       selfEmployment: seSpouse1 + seSpouse2,
       ordinary,
-      shortTermCapGains: findScenarioAmountById(rows, "income-ordinary-shortTermCapGains"),
+      shortTermCapGains: capital.ordinaryCapitalGains,
       longTermCapGains,
-      total: ordinary + longTermCapGains,
+      capitalLossDeduction: capital.capitalLossDeduction,
+      unusedCapitalLoss: capital.unusedCapitalLoss,
+      // Economic total includes unused capital loss (cash already gone); tax uses capitalLossDeduction only.
+      total:
+        ordinary +
+        longTermCapGains -
+        capital.capitalLossDeduction -
+        capital.unusedCapitalLoss,
     },
     pretax: {
       electiveDeferrals401kFamilyExcludingCatchUp: sumPretaxKinds(pretaxRows, (kind) =>
@@ -272,7 +308,7 @@ export function buildScenarioMetrics(rows: TaxFormRow[]): ScenarioMetrics {
       other: findScenarioAmountById(rows, "input-credit-other"),
     },
     deductions: {
-      totalItemized: Math.max(0, deductions),
+      totalItemized: deductions,
     },
   };
   metricsCache.set(rows, metrics);

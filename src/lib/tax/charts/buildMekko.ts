@@ -111,6 +111,7 @@ export type MekkoChartData = {
   traditionalIra: number;
   federalIncomeTax: number;
   stateIncomeTax: number;
+  netInvestmentIncomeTax: number;
   payrollTax: number;
   federalTaxCreditsApplied: number;
   summary: MekkoSummaryData;
@@ -137,10 +138,11 @@ export function buildMekkoFromConfig(cc: CalculatedConfigItem[]): MekkoChartData
   const traditionalIra = configValue(values, "traditionalIra");
   const federalIncomeTax = configValue(values, "federalIncomeTax");
   const stateIncomeTax = configValue(values, "stateIncomeTax");
+  const netInvestmentIncomeTax = configValue(values, "netInvestmentIncomeTax");
   const payrollTax = configValue(values, "payrollTax");
   const selfEmploymentTax = configValue(values, "selfEmploymentTax");
   const pretaxTotal = preTaxTotal + traditionalIra;
-  const taxTotal = federalIncomeTax + stateIncomeTax + payrollTax + selfEmploymentTax;
+  const taxTotal = federalIncomeTax + stateIncomeTax + netInvestmentIncomeTax + payrollTax + selfEmploymentTax;
 
   return {
     rows,
@@ -150,6 +152,7 @@ export function buildMekkoFromConfig(cc: CalculatedConfigItem[]): MekkoChartData
     traditionalIra,
     federalIncomeTax,
     stateIncomeTax,
+    netInvestmentIncomeTax,
     payrollTax,
     federalTaxCreditsApplied: configValue(values, "federalTaxCreditsApplied"),
     summary: {

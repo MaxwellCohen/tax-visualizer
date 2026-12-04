@@ -32,7 +32,12 @@ const scenarioShape = {
   state: z.string().optional().describe('Two-letter residence state (e.g. "CA") or "none" (default).'),
   qualifyingChildren: z.number().optional().describe("Qualifying children for the child tax credit."),
   otherDependents: z.number().optional().describe("Other dependents."),
-  itemize: z.boolean().optional().describe("Use itemized deductions instead of the standard deduction."),
+  itemize: z
+    .union([z.boolean(), z.literal("auto")])
+    .optional()
+    .describe(
+      'true = itemize, false = standard deduction, "auto" = whichever is larger (default false).',
+    ),
   lineItems: z
     .record(z.string(), z.number())
     .optional()
@@ -74,7 +79,7 @@ export function createMcpServer({ llmsTxt, origin }: McpServerOptions): McpServe
     "calculate_taxes",
     {
       title: "Calculate taxes",
-      description: `Estimate US federal income tax, state income tax, payroll/self-employment tax, total tax, and take-home pay for one scenario. ${SCOPE}`,
+      description: `Estimate US federal income tax, the 3.8% net investment income tax, state income tax, payroll/self-employment tax, total tax, and take-home pay for one scenario. ${SCOPE}`,
       inputSchema: scenarioShape,
       annotations: ANNOTATIONS,
     },
@@ -88,7 +93,7 @@ export function createMcpServer({ llmsTxt, origin }: McpServerOptions): McpServe
     "compare_scenarios",
     {
       title: "Compare scenarios",
-      description: `Calculate two scenarios (a and b) and return both summaries plus a delta (b minus a) for total tax, federal, state, payroll, take-home, and effective rates. ${SCOPE}`,
+      description: `Calculate two scenarios (a and b) and return both summaries plus a delta (b minus a) for total tax, federal, net investment income tax, state, payroll, take-home, and effective rates. ${SCOPE}`,
       inputSchema: { a: scenarioSchema, b: scenarioSchema },
       annotations: ANNOTATIONS,
     },
@@ -107,6 +112,7 @@ export function createMcpServer({ llmsTxt, origin }: McpServerOptions): McpServe
         delta: {
           totalTax: diff(sa.totalTax, sb.totalTax),
           federalIncomeTax: diff(sa.federalIncomeTax, sb.federalIncomeTax),
+          netInvestmentIncomeTax: diff(sa.netInvestmentIncomeTax, sb.netInvestmentIncomeTax),
           stateIncomeTax: diff(sa.stateIncomeTax, sb.stateIncomeTax),
           payrollTaxes: diff(sa.payrollTaxes.total, sb.payrollTaxes.total),
           takeHomePay: diff(sa.takeHomePay, sb.takeHomePay),
@@ -141,8 +147,8 @@ export function createMcpServer({ llmsTxt, origin }: McpServerOptions): McpServe
       }
       const config = getFederalYearConfig(year);
       if (!config) return fail([`year ${year} is not supported.`]);
-      const { federalBrackets, standardDeduction, longTermCapGains, payroll, status } = config;
-      return ok({ year, status, federalBrackets, standardDeduction, longTermCapGains, payroll });
+      const { federalBrackets, standardDeduction, longTermCapGains, payroll, niit, status } = config;
+      return ok({ year, status, federalBrackets, standardDeduction, longTermCapGains, payroll, niit });
     },
   );
 

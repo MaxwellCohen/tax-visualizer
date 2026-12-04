@@ -52,7 +52,14 @@ function expectedTakeHomeDirect(
   filingStatus: FilingStatus,
 ): number {
   const ctx = evaluateTaxScenario(rows, taxData, filingStatus);
-  return totalIncome(rows) - allPretax(rows) - ctx.federalIncomeTax - ctx.payrollTaxTotal;
+  return (
+    totalIncome(rows) -
+    allPretax(rows) -
+    ctx.federalIncomeTax -
+    ctx.stateIncomeTax -
+    ctx.netInvestmentIncomeTax -
+    ctx.payrollTaxTotal
+  );
 }
 
 function runScenario(args: {
@@ -82,7 +89,13 @@ function assertTakeHomeAccurate(
 
   expect(takeHome).toBe(expectedTakeHomeDirect(rows, taxData, filingStatus));
   expect(takeHome).toBe(
-    total - pretaxDeferrals - federalIncomeTax - payrollTax - selfEmploymentTax,
+    total -
+      pretaxDeferrals -
+      federalIncomeTax -
+      configValue(cc, "stateIncomeTax") -
+      configValue(cc, "netInvestmentIncomeTax") -
+      payrollTax -
+      selfEmploymentTax,
   );
   if (total > 0) {
     expect(takeHome).toBeLessThanOrEqual(total);

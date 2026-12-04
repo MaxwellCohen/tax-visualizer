@@ -85,6 +85,8 @@ ${ltcg}
 ${std}
 
 Payroll: Social Security ${pct(p.socialSecurityRate)} up to ${money.format(p.socialSecurityWageBase)}; Medicare ${pct(p.medicareRate)} plus ${pct(p.additionalMedicareRate)} Additional Medicare over ${money.format(p.additionalMedicareThreshold.single)} (single) / ${money.format(p.additionalMedicareThreshold.marriedJoint)} (MFJ).
+
+Net investment income tax: ${pct(config.niit.rate)} of the lesser of modeled investment income and MAGI over ${money.format(config.niit.magiThreshold.single)} (single) / ${money.format(config.niit.magiThreshold.marriedJoint)} (married filing jointly).
 `;
 }
 

@@ -5,6 +5,9 @@ import type {
   TaxYearConfig,
 } from "~/lib/tax/data/types";
 import type { TaxFormRow } from "~/lib/tax/form/types";
+import { childAndOtherDependentCredit } from "~/lib/tax/calc/childTaxCredit";
+import { calculateNetInvestmentIncomeTax } from "~/lib/tax/calc/niit";
+import { qualifiedBusinessIncomeDeduction } from "~/lib/tax/calc/qbi";
 import { buildScenarioMetrics, type ScenarioMetrics } from "~/lib/tax/calc/scenarioMetrics";
 import { calculateStateIncomeTax, type StateIncomeTaxResult } from "~/lib/tax/calc/stateIncomeTax";
 
@@ -44,12 +47,18 @@ export type TaxEvaluationContext = {
   taxableIncomeAfterDeductions: number;
   /** Preferential LTCG included in taxable income after deductions. */
   ltcgTaxableIncome: number;
+  /** Simplified §199A deduction for self-employment income. */
+  qualifiedBusinessIncomeDeduction: number;
   /** Federal taxable income (ordinary taxable + LTCG taxable). */
   totalTaxableIncome: number;
   totalCredits: number;
   taxBuckets: TaxBucket[];
   federalTaxCreditsApplied: number;
   federalIncomeTax: number;
+  /** Investment income the 3.8% surtax can reach (gains and other ordinary income). */
+  netInvestmentIncome: number;
+  /** Form 8960-style net investment income tax. Not part of bracket income tax. */
+  netInvestmentIncomeTax: number;
   state: StateIncomeTaxResult;
   stateIncomeTax: number;
   takeHomePay: number;
@@ -144,8 +153,9 @@ function calculateLtcgTaxTotal(
   baseIncome: number,
 ): number {
   let totalTax = 0;
-  let remaining = taxableLtcg;
-  let lowerBound = baseIncome;
+  let remaining = Math.max(0, taxableLtcg);
+  // Preferential income stacks on top of ordinary taxable income; skip bands already filled.
+  let cursor = Math.max(0, baseIncome);
 
   const bracketSet = thresholds.find((threshold) => threshold.filingStatus === filingStatus);
   if (!bracketSet) {
@@ -155,12 +165,14 @@ function calculateLtcgTaxTotal(
   for (const bracket of bracketSet.brackets) {
     if (remaining <= 0) break;
     const upperBound = bracket.upTo ?? Number.POSITIVE_INFINITY;
-    const amountInBracket = Math.max(0, Math.min(remaining, Math.max(0, upperBound - lowerBound)));
+    if (cursor >= upperBound) continue;
+    const room = upperBound - cursor;
+    const amountInBracket = Math.min(remaining, room);
     if (amountInBracket > 0) {
       totalTax += amountInBracket * bracket.rate;
       remaining -= amountInBracket;
+      cursor += amountInBracket;
     }
-    lowerBound = upperBound;
   }
   return totalTax;
 }
@@ -257,7 +269,10 @@ export function evaluateTaxScenario(
   const chosenDeduction = metrics.useItemizedDeductions
     ? itemizedDeductions
     : statutoryStandardDeduction;
-  const ordinaryIncomeAfterPretax = Math.max(0, metrics.income.ordinary - metrics.pretax.all);
+  const ordinaryIncomeAfterPretax = Math.max(
+    0,
+    metrics.income.ordinary - metrics.pretax.all - metrics.income.capitalLossDeduction,
+  );
   const longTermCapGains = Math.max(0, metrics.income.longTermCapGains);
   // IRS-style: reduce combined ordinary + LTCG by deductible ½ SE, then std/itemized.
   const afterHalfSe = Math.max(
@@ -265,15 +280,32 @@ export function evaluateTaxScenario(
     ordinaryIncomeAfterPretax + longTermCapGains - selfEmploymentDeduction,
   );
   const deductionApplied = Math.min(chosenDeduction, afterHalfSe);
-  const totalTaxableIncome = afterHalfSe - deductionApplied;
-  const taxableIncomeAfterDeductions = Math.max(0, totalTaxableIncome - longTermCapGains);
-  const ltcgTaxableIncome = totalTaxableIncome - taxableIncomeAfterDeductions;
-  const taxFreeAmount = ordinaryIncomeAfterPretax + longTermCapGains - totalTaxableIncome;
+  const taxableIncomeBeforeQbi = afterHalfSe - deductionApplied;
+  const ordinaryBeforeQbi = Math.max(0, taxableIncomeBeforeQbi - longTermCapGains);
+  const ltcgTaxableIncome = taxableIncomeBeforeQbi - ordinaryBeforeQbi;
+  const qbiDeduction = qualifiedBusinessIncomeDeduction({
+    selfEmploymentIncome: metrics.income.selfEmployment,
+    selfEmploymentDeduction,
+    taxableIncomeBeforeQbi,
+    netCapitalGainInTaxableIncome: ltcgTaxableIncome,
+  });
+  const taxableIncomeAfterDeductions = Math.max(0, ordinaryBeforeQbi - qbiDeduction);
+  const totalTaxableIncome = taxableIncomeAfterDeductions + ltcgTaxableIncome;
+  const taxFreeAmount =
+    ordinaryIncomeAfterPretax + longTermCapGains - taxableIncomeBeforeQbi + qbiDeduction;
   const standardDeduction = metrics.useItemizedDeductions ? 0 : statutoryStandardDeduction;
   const totalDeductions = chosenDeduction;
+  const dependentCredits = childAndOtherDependentCredit({
+    qualifyingChildren: metrics.qualifyingChildren,
+    otherDependents: metrics.otherDependents,
+    childCreditPer: taxData.federalTaxCreditDefaults.childTaxCredit ?? 0,
+    otherDependentCreditPer: taxData.federalTaxCreditDefaults.creditForOtherDependents ?? 0,
+    magi: afterHalfSe,
+    filingStatus,
+    phaseoutThreshold: taxData.childTaxCreditPhaseout,
+  });
   const totalCredits =
-    metrics.qualifyingChildren * (taxData.federalTaxCreditDefaults.childTaxCredit ?? 0) +
-    metrics.otherDependents * (taxData.federalTaxCreditDefaults.creditForOtherDependents ?? 0) +
+    dependentCredits +
     metrics.credits.education +
     metrics.credits.retirementSavingsContributions +
     metrics.credits.other;
@@ -287,6 +319,12 @@ export function evaluateTaxScenario(
   });
   const federalTaxCreditsApplied = taxBuckets.reduce((sum, bucket) => sum + bucket.credits, 0);
   const federalIncomeTax = taxBuckets.reduce((sum, bucket) => sum + bucket.tax, 0);
+  const niit = calculateNetInvestmentIncomeTax({
+    metrics,
+    filingStatus,
+    adjustedGrossIncome: afterHalfSe,
+    rules: taxData.niit,
+  });
   const state = calculateStateIncomeTax({
     residenceState: metrics.residenceState,
     taxYear: metrics.taxYear,
@@ -299,9 +337,16 @@ export function evaluateTaxScenario(
   });
   const stateIncomeTax = state.tax;
   const takeHomePay =
-    metrics.income.total - metrics.pretax.all - federalIncomeTax - stateIncomeTax - payrollTaxTotal;
+    metrics.income.total -
+    metrics.pretax.all -
+    federalIncomeTax -
+    stateIncomeTax -
+    niit.tax -
+    payrollTaxTotal;
   const effectiveTaxRate =
-    metrics.income.total > 0 ? (federalIncomeTax + stateIncomeTax) / metrics.income.total : 0;
+    metrics.income.total > 0
+      ? (federalIncomeTax + niit.tax + stateIncomeTax) / metrics.income.total
+      : 0;
 
   return {
     rows,
@@ -320,11 +365,14 @@ export function evaluateTaxScenario(
     adjustedGrossIncome: afterHalfSe,
     taxableIncomeAfterDeductions,
     ltcgTaxableIncome,
+    qualifiedBusinessIncomeDeduction: qbiDeduction,
     totalTaxableIncome,
     totalCredits,
     taxBuckets,
     federalTaxCreditsApplied,
     federalIncomeTax,
+    netInvestmentIncome: niit.netInvestmentIncome,
+    netInvestmentIncomeTax: niit.tax,
     state,
     stateIncomeTax,
     takeHomePay,

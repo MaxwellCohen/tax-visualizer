@@ -7,19 +7,20 @@ Supported tax years: 2023, 2024, 2025, 2026, 2027. Filing statuses: `single`, `m
 ## What is modeled
 
 - Federal ordinary income tax brackets and the standard deduction for each filing status and year.
-- Long-term capital gains at 0% / 15% / 20% stacked on ordinary taxable income.
+- Long-term capital gains and qualified dividends at 0% / 15% / 20% stacked on ordinary taxable income. Capital losses (negative STCG/LTCG amounts) net against gains; a leftover net loss offsets other ordinary income up to $3,000 ($1,500 MFS). Carryforwards are not modeled.
 - Employee payroll taxes on W-2 wages: Social Security (with the wage base) and Medicare (with Additional Medicare).
-- Self-employment tax on 1099 income, with the deductible half of SE tax.
+- Self-employment tax on 1099 income, with the deductible half of SE tax, plus a simplified §199A QBI deduction (20% of SE income after half-SE, limited to 20% of ordinary taxable income; SSTB / wage / UBIA limits not modeled).
 - Pre-tax payroll benefits (401(k)/403(b)/457(b), catch-up, HSA, FSA, commuter), deductible traditional IRA, and itemized deductions (SALT with cap, medical, mortgage interest, charity).
-- Nonrefundable federal credits (child / other-dependent defaults plus user-entered credits), capped against income tax, no phaseouts.
+- Nonrefundable federal credits (child / other-dependent defaults plus user-entered credits), capped against income tax. Child / other-dependent credits use the MAGI phaseout ($50 per $1,000 over $200,000 / $400,000 joint).
 - State income tax for all 50 states + DC: state brackets on federal AGI after the state standard deduction and flat personal / dependent exemptions (or exemption credits), plus capped federal-tax deductions where allowed. Source: Tax Foundation January 1 tables plus known retroactive changes.
+- Net investment income tax (Form 8960): 3.8% of the lesser of modeled investment income (short-term gains, long-term gains, qualified dividends, and other ordinary income) and MAGI over the statutory threshold. Wages and self-employment income are excluded. Form 8960 investment expenses are not subtracted.
 - A paycheck withholding page (`/withholding`) estimating federal withholding per paycheck and the year-end refund or balance due.
 
 ## Out of scope
 
 - State phaseouts, other state credits, state-specific income adjustments and itemized deductions, and special regimes (e.g. Washington's capital gains tax).
 - Local and city income taxes.
-- Federal credit phaseouts, refundable credit excess, AMT, NIIT (Form 8960), QBI (section 199A), qualified-dividend and collectibles edge cases.
+- Other federal credit phaseouts, refundable Additional CTC / earned income tests, AMT, §199A SSTB / wage / UBIA limitations, collectibles gains, and unrecaptured section 1250 gain.
 - Employer-side payroll taxes and full W-4 / state withholding worksheets.
 
 ## Shareable scenario URLs
@@ -31,7 +32,7 @@ Open `/` (or `/withholding`) with readable query params to load a scenario:
 - `state` — two-letter residence state such as `CA`, or omit for no state tax
 - `children` — qualifying children for the child tax credit; `otherDependents` — other dependents
 - `itemize` — `1` to use itemized deductions instead of the standard deduction
-- Line items (annual USD), by alias or full registry id: `wages`, `wages2` (second job / spouse 2), `se` (1099), `stcg`, `ltcg`, `otherIncome`, `401k`, `403b`, `457b`, `catchUp`, `hsa`, `ira`, `otherPretax`, `healthFsa`, `dependentCareFsa`, `commuter`, `salt`, `medical`, `mortgage`, `charity`, `educationCredit`, `saversCredit`, `childCareCredit`, `otherCredit`. Most income and pretax aliases take a `2` suffix for spouse 2. The full list with labels is at `/api/years`.
+- Line items (annual USD), by alias or full registry id: `wages`, `wages2` (second job / spouse 2), `se` (1099), `stcg`, `ltcg`, `qdiv`, `otherIncome`, `401k`, `403b`, `457b`, `catchUp`, `hsa`, `ira`, `otherPretax`, `healthFsa`, `dependentCareFsa`, `commuter`, `salt`, `medical`, `mortgage`, `charity`, `educationCredit`, `saversCredit`, `childCareCredit`, `otherCredit`. Most income and pretax aliases take a `2` suffix for spouse 2. The full list with labels is at `/api/years`.
 
 Examples:
 

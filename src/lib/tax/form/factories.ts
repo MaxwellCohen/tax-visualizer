@@ -2,6 +2,7 @@ import type {
   IncomeSource,
   PretaxBenefitSource,
 } from "~/lib/tax/calc/types";
+import { parseDeductionChoice, type DeductionChoice } from "~/lib/tax/calc/deductionChoice";
 import type { FilingStatus } from "~/lib/tax/data/types";
 import {
   DEFAULT_FEDERAL_CREDIT_KIND,
@@ -89,7 +90,7 @@ export function taxFormDataFromParts(args: {
   otherDependents?: number;
   incomeRows: TaxFormIncomeRow[];
   pretaxRows: TaxFormPretaxRow[];
-  useItemizedDeductions: boolean;
+  useItemizedDeductions: DeductionChoice | boolean;
   deductionRows: TaxFormDeductionRow[];
   creditRows: TaxFormCreditRow[];
 }): TaxFormData {
@@ -102,7 +103,11 @@ export function taxFormDataFromParts(args: {
       { type: "setting", id: "otherDependents", value: args.otherDependents ?? 0 },
       ...args.incomeRows,
       ...args.pretaxRows,
-      { type: "setting", id: "useItemizedDeductions", value: args.useItemizedDeductions },
+      {
+        type: "setting",
+        id: "useItemizedDeductions",
+        value: parseDeductionChoice(args.useItemizedDeductions),
+      },
       ...args.deductionRows,
       ...args.creditRows,
     ],

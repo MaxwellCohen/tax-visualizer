@@ -8,7 +8,7 @@ export function HomeHeader() {
         Enter income and filing details to see how federal, state, and payroll taxes split take-home pay.
       </p>
       <p class="max-w-3xl text-sm leading-relaxed text-muted-foreground">
-        Federal and state income tax, without credit phaseouts or local taxes.{" "}
+        Federal and state income tax, without local taxes.{" "}
         <a href="/about" class="text-accent underline underline-offset-2">See what we model</a>.
       </p>
     </header>

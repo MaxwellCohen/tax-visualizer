@@ -1,10 +1,6 @@
-import { getStateYearValues } from "~/lib/config/states/index";
 import { calculateAllConfigValues, calculatedConfigValuesById } from "~/lib/tax/calc/calculateTaxes";
 import { clampTaxFormData } from "~/lib/tax/calc/clamp";
-import { scheduleFor } from "~/lib/tax/calc/stateIncomeTax";
 import { getTaxYearConfig } from "~/lib/tax/data/accessors.impl";
-import type { FederalTaxBracket } from "~/lib/tax/data/types";
-import type { ResidenceState } from "~/lib/tax/form/types";
 import { scenarioShareUrl } from "~/lib/tax/scenario/readableParams";
 import {
   scenarioInputToTaxFormData,
@@ -19,10 +15,14 @@ export type ScenarioSummary = {
   preTaxDeductions: number;
   adjustedGrossIncome: number;
   deduction: { type: "standard" | "itemized"; amount: number };
+  /** Simplified §199A deduction for self-employment income. */
+  qualifiedBusinessIncomeDeduction: number;
   taxableIncome: number;
   federalIncomeTax: number;
   federalCreditsApplied: number;
   stateIncomeTax: number;
+  /** Form 8960-style 3.8% surtax. Included in totalTax and take-home; not in federalIncomeTax. */
+  netInvestmentIncomeTax: number;
   stateTaxableIncome: number;
   payrollTaxes: {
     socialSecurity: number;
@@ -33,14 +33,21 @@ export type ScenarioSummary = {
   totalTax: number;
   takeHomePay: number;
   rates: {
-    /** (federal + state income tax) / gross income — matches the app's headline rate. */
+    /** (federal income tax + NIIT + state income tax) / gross income — matches the app's headline rate. */
     effectiveIncomeTaxRate: number;
     /** All modeled taxes (income + payroll + SE) / gross income. */
     effectiveTotalTaxRate: number;
-    /** Statutory federal ordinary bracket rate on the next dollar of ordinary taxable income. */
+    /** Federal income-tax rate on the next dollar of ordinary income. 0 while a deduction still absorbs it. */
     federalMarginalRate: number;
-    /** Statutory state bracket rate on the next dollar of state taxable income. */
+    /** Ordinary income still taxed at `federalMarginalRate`. Null in the top bracket. */
+    federalBracketRoom: number | null;
+    /** State income-tax rate on the next dollar of state taxable income. 0 when no state tax applies. */
     stateMarginalRate: number;
+    /**
+     * Combined tax on the next dollar of spouse-1 W-2 wages (federal ordinary + state + employee
+     * Social Security / Medicare / Additional Medicare). 0 when there are no W-2 wages.
+     */
+    wageMarginalRate: number;
   };
   /** Relative app link with readable query params that reproduces this scenario. */
   shareUrl: string;
@@ -50,22 +57,6 @@ export type ScenarioSummary = {
 export type CalculateScenarioResult =
   | { ok: true; value: ScenarioSummary }
   | { ok: false; errors: string[] };
-
-function federalMarginalRate(brackets: FederalTaxBracket[], ordinaryTaxable: number): number {
-  if (ordinaryTaxable <= 0) return 0;
-  return brackets.find((b) => b.upTo === null || ordinaryTaxable < b.upTo)?.rate ?? 0;
-}
-
-function stateMarginalRate(input: ScenarioInput, state: ResidenceState, stateTaxable: number): number {
-  if (state === "none" || stateTaxable <= 0) return 0;
-  const entry = getStateYearValues(input.year)?.[state];
-  if (!entry) return 0;
-  let rate = 0;
-  for (const [over, r] of scheduleFor(entry, input.filingStatus)) {
-    if (stateTaxable > over) rate = r;
-  }
-  return rate;
-}
 
 const round2 = (n: number) => Math.round(n * 100) / 100;
 const round4 = (n: number) => Math.round(n * 10_000) / 10_000;
@@ -97,7 +88,8 @@ function summarizeScenario(input: ScenarioInput): ScenarioSummary {
   const payrollTotal = socialSecurity + medicare + selfEmployment;
   const federalIncomeTax = v("federalIncomeTax");
   const stateIncomeTax = v("stateIncomeTax");
-  const totalTax = federalIncomeTax + stateIncomeTax + payrollTotal;
+  const netInvestmentIncomeTax = v("netInvestmentIncomeTax");
+  const totalTax = federalIncomeTax + stateIncomeTax + netInvestmentIncomeTax + payrollTotal;
 
   return {
     input,
@@ -105,13 +97,16 @@ function summarizeScenario(input: ScenarioInput): ScenarioSummary {
     preTaxDeductions: round2(v("pretaxDeductions")),
     adjustedGrossIncome: round2(adjustedGrossIncome),
     deduction: {
-      type: input.itemize ? "itemized" : "standard",
+      // `standard` config value is 0 while itemizing (including auto that chose itemized).
+      type: v("standard") > 0 ? "standard" : "itemized",
       amount: round2(v("mekkoDeductionShieldNet")),
     },
+    qualifiedBusinessIncomeDeduction: round2(v("qualifiedBusinessIncomeDeduction")),
     taxableIncome: round2(v("taxableIncome")),
     federalIncomeTax: round2(federalIncomeTax),
     federalCreditsApplied: round2(v("federalTaxCreditsApplied")),
     stateIncomeTax: round2(stateIncomeTax),
+    netInvestmentIncomeTax: round2(netInvestmentIncomeTax),
     stateTaxableIncome: round2(v("stateTaxableIncome")),
     payrollTaxes: {
       socialSecurity: round2(socialSecurity),
@@ -124,11 +119,10 @@ function summarizeScenario(input: ScenarioInput): ScenarioSummary {
     rates: {
       effectiveIncomeTaxRate: round4(v("effectiveTaxRate")),
       effectiveTotalTaxRate: round4(grossIncome > 0 ? totalTax / grossIncome : 0),
-      federalMarginalRate: federalMarginalRate(
-        taxData.federalBrackets[input.filingStatus],
-        v("ordinaryTaxableIncome"),
-      ),
-      stateMarginalRate: stateMarginalRate(input, input.state, v("stateTaxableIncome")),
+      federalMarginalRate: round4(v("ordinaryMarginalRate")),
+      federalBracketRoom: v("ordinaryBracketRoom") > 0 ? round2(v("ordinaryBracketRoom")) : null,
+      stateMarginalRate: round4(v("stateMarginalRate")),
+      wageMarginalRate: round4(v("wageMarginalRate")),
     },
     shareUrl: scenarioShareUrl(input),
     warnings,

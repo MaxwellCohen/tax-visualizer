@@ -14,6 +14,12 @@ export const nonNegativeValidator: ValidationFn = (value: number, _ctx: Validati
     return { valid: true };
 };
 
+/** Short-term and long-term capital rows may be net losses (negative). */
+export const capitalGainOrLossValidator: ValidationFn = (value: number, _ctx: ValidationContext) => {
+    if (!Number.isFinite(value)) return { valid: false, message: "Enter a valid number", clampedValue: 0 };
+    return { valid: true };
+};
+
 export const makeYearValuesCappedValidator = (
     key: string,
     fallback: number

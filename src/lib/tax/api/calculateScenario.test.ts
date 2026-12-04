@@ -13,13 +13,48 @@ describe("calculateScenario", () => {
     expect(s.taxableIncome).toBe(73_900);
     expect(s.federalIncomeTax).toBe(10_970);
     expect(s.stateIncomeTax).toBe(0);
+    expect(s.netInvestmentIncomeTax).toBe(0);
     expect(s.payrollTaxes).toEqual({ socialSecurity: 5_580, medicare: 1_305, selfEmployment: 0, total: 6_885 });
     expect(s.totalTax).toBe(17_855);
     expect(s.takeHomePay).toBe(72_145);
     expect(s.rates.federalMarginalRate).toBe(0.22);
+    expect(s.rates.federalBracketRoom).toBe(31_800);
+    expect(s.rates.wageMarginalRate).toBeCloseTo(0.22 + 0.062 + 0.0145, 5);
     expect(s.rates.effectiveTotalTaxRate).toBeCloseTo(17_855 / 90_000, 4);
     expect(s.shareUrl).toBe("/?year=2026&filingStatus=single&wages=90000");
     expect(s.warnings).toEqual([]);
+  });
+
+  it("reports a 10% next dollar once the standard deduction is exactly used", () => {
+    const result = calculateScenario({ year: 2026, filingStatus: "single", lineItems: { wages: 16_100 } });
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.value.rates.federalMarginalRate).toBe(0.1);
+    expect(result.value.rates.federalBracketRoom).toBe(12_400);
+  });
+
+  it("keeps the next ordinary dollar at 0% under the standard deduction", () => {
+    const result = calculateScenario({ year: 2026, filingStatus: "single", lineItems: { wages: 10_000 } });
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.value.rates.federalMarginalRate).toBe(0);
+    expect(result.value.rates.federalBracketRoom).toBe(6_100);
+  });
+
+  it("adds the 3.8% net investment income tax on gains above the threshold", () => {
+    const result = calculateScenario({
+      year: 2026,
+      filingStatus: "single",
+      lineItems: { wages: 250_000, ltcg: 40_000 },
+    });
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.value.netInvestmentIncomeTax).toBeCloseTo(1_520, 2);
+    expect(result.value.totalTax).toBeCloseTo(
+      result.value.federalIncomeTax + result.value.payrollTaxes.total + 1_520,
+      2,
+    );
+    expect(result.value.takeHomePay).toBeCloseTo(250_000 + 40_000 - result.value.totalTax, 2);
   });
 
   it("adds state income tax for a residence state", () => {

@@ -26,12 +26,23 @@ export function incomeKindSelectOptions(items: ConfigItem[], isMarriedJoint: boo
   });
 }
 
+/** Accepts plain numbers and amounts pasted from paystubs, such as "$80,000", "-5,000", or "80,000.50". */
 export function parseCurrencyInput(rawValue: string): number {
-  const parsed = Number(rawValue);
-  if (!Number.isFinite(parsed) || parsed < 0) {
-    return 0;
-  }
+  const cleaned = rawValue.trim().replace(/[$,\s]/g, "");
+  if (cleaned === "" || cleaned === "." || cleaned === "-" || cleaned === "-.") return 0;
+  const parsed = Number(cleaned);
+  if (!Number.isFinite(parsed)) return 0;
   return parsed;
+}
+
+/** Short-term / long-term capital gain rows accept net losses as negative amounts. */
+export function kindAllowsNegativeAmount(kind: string | undefined): boolean {
+  if (!kind) return false;
+  const lower = kind.toLowerCase();
+  return (
+    lower.includes("shorttermcapgains") ||
+    (lower.includes("longtermcapgains") && !lower.includes("qualifieddividends"))
+  );
 }
 
 export const inputClass =
