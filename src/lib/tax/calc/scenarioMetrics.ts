@@ -232,11 +232,14 @@ export function buildScenarioMetrics(rows: TaxFormRow[]): ScenarioMetrics {
   const seSpouse2 = selfEmploymentSpouse2FromRows(rows);
   const pretaxRows = cappedPretaxRows(rows, taxYear, filingStatus);
   const rawShortTerm = findScenarioAmountById(rows, "income-ordinary-shortTermCapGains");
-  const rawLongTerm = findScenarioAmountById(rows, "income-longTermCapGains");
+  // Qualified dividends share the longTermCapGains kind prefix but are not Schedule D property.
+  const rawQualifiedDividends = Math.max(0, findScenarioAmountById(rows, "qualifiedDividends"));
+  const rawLongTermDispositions =
+    findScenarioAmountById(rows, "income-longTermCapGains") - rawQualifiedDividends;
   const nonCapitalOrdinary = findScenarioAmountById(rows, "income-ordinary") - rawShortTerm;
-  const capital = netCapitalGains(rawShortTerm, rawLongTerm, filingStatus);
+  const capital = netCapitalGains(rawShortTerm, rawLongTermDispositions, filingStatus);
   const ordinary = nonCapitalOrdinary + capital.ordinaryCapitalGains;
-  const longTermCapGains = capital.preferentialCapitalGains;
+  const longTermCapGains = capital.preferentialCapitalGains + rawQualifiedDividends;
   const allPretax = findScenarioAmountById(pretaxRows, "input-pretax");
   const deductions = findScenarioAmountById(rows, "deduction-");
 
@@ -266,7 +269,12 @@ export function buildScenarioMetrics(rows: TaxFormRow[]): ScenarioMetrics {
       longTermCapGains,
       capitalLossDeduction: capital.capitalLossDeduction,
       unusedCapitalLoss: capital.unusedCapitalLoss,
-      total: ordinary + longTermCapGains - capital.capitalLossDeduction,
+      // Economic total includes unused capital loss (cash already gone); tax uses capitalLossDeduction only.
+      total:
+        ordinary +
+        longTermCapGains -
+        capital.capitalLossDeduction -
+        capital.unusedCapitalLoss,
     },
     pretax: {
       electiveDeferrals401kFamilyExcludingCatchUp: sumPretaxKinds(pretaxRows, (kind) =>

@@ -153,8 +153,9 @@ function calculateLtcgTaxTotal(
   baseIncome: number,
 ): number {
   let totalTax = 0;
-  let remaining = taxableLtcg;
-  let lowerBound = baseIncome;
+  let remaining = Math.max(0, taxableLtcg);
+  // Preferential income stacks on top of ordinary taxable income; skip bands already filled.
+  let cursor = Math.max(0, baseIncome);
 
   const bracketSet = thresholds.find((threshold) => threshold.filingStatus === filingStatus);
   if (!bracketSet) {
@@ -164,12 +165,14 @@ function calculateLtcgTaxTotal(
   for (const bracket of bracketSet.brackets) {
     if (remaining <= 0) break;
     const upperBound = bracket.upTo ?? Number.POSITIVE_INFINITY;
-    const amountInBracket = Math.max(0, Math.min(remaining, Math.max(0, upperBound - lowerBound)));
+    if (cursor >= upperBound) continue;
+    const room = upperBound - cursor;
+    const amountInBracket = Math.min(remaining, room);
     if (amountInBracket > 0) {
       totalTax += amountInBracket * bracket.rate;
       remaining -= amountInBracket;
+      cursor += amountInBracket;
     }
-    lowerBound = upperBound;
   }
   return totalTax;
 }

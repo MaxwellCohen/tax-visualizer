@@ -70,6 +70,23 @@ describe("calculateNetInvestmentIncomeTax", () => {
     expect(result.netInvestmentIncome).toBe(30_000);
     expect(result.tax).toBeCloseTo(0.038 * 20_000, 5);
   });
+
+  it("subtracts the allowed capital-loss offset from net investment income", () => {
+    const metrics = metricsFor("single", [
+      { kind: "income-ordinary-wages-spouse1", amount: 300_000, label: "Salary" },
+      { kind: "income-ordinary-other-other-spouse1", amount: 10_000, label: "Interest" },
+      { kind: "income-longTermCapGains-longTermCapGains-spouse1", amount: -10_000, label: "Loss" },
+    ]);
+    expect(metrics.income.capitalLossDeduction).toBe(3_000);
+    const result = calculateNetInvestmentIncomeTax({
+      metrics,
+      filingStatus: "single",
+      adjustedGrossIncome: 307_000,
+      rules: rules2026(),
+    });
+    expect(result.netInvestmentIncome).toBe(7_000);
+    expect(result.tax).toBeCloseTo(0.038 * 7_000, 5);
+  });
 });
 
 describe("evaluateTaxScenario NIIT", () => {

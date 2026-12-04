@@ -89,4 +89,29 @@ describe("capital loss in tax evaluation", () => {
     expect(result.value.adjustedGrossIncome).toBe(37_000);
     expect(result.value.taxableIncome).toBe(20_900);
   });
+
+  it("keeps unused capital loss in gross income so take-home matches cash", () => {
+    const taxData = getTaxYearConfig(2026)!;
+    const form = taxFormDataFromParts({
+      taxYear: 2026,
+      filingStatus: "single",
+      incomeRows: incomeSourcesToRows([
+        newIncomeSource({ kind: "income-ordinary-wages-spouse1", amount: 50_000, label: "Salary" }),
+        newIncomeSource({
+          kind: "income-longTermCapGains-longTermCapGains-spouse1",
+          amount: -10_000,
+          label: "Loss",
+        }),
+      ]),
+      pretaxRows: [],
+      useItemizedDeductions: false,
+      deductionRows: [],
+      creditRows: [],
+    });
+    const ctx = evaluateTaxScenario(form.rows, taxData, "single");
+    expect(ctx.metrics.income.total).toBe(40_000);
+    expect(ctx.metrics.income.capitalLossDeduction).toBe(3_000);
+    expect(ctx.metrics.income.unusedCapitalLoss).toBe(7_000);
+    expect(ctx.adjustedGrossIncome).toBe(47_000);
+  });
 });

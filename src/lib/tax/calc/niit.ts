@@ -19,10 +19,14 @@ export function calculateNetInvestmentIncomeTax(args: {
   rules: NiitRules;
 }): NetInvestmentIncomeTax {
   const otherOrdinary = Math.max(0, findScenarioAmountById(args.metrics.rows, "income-ordinary-other"));
-  // Net capital losses wipe the capital-gain piece of NII; the $3k ordinary offset is not NII.
+  // Form 8960 includes recognized capital gain/loss. Net losses zero the gain lines; the allowed
+  // ordinary-income offset (≤ $3k / $1.5k MFS) still reduces NII when it came from investments.
   const netInvestmentIncome = Math.max(
     0,
-    args.metrics.income.shortTermCapGains + args.metrics.income.longTermCapGains + otherOrdinary,
+    args.metrics.income.shortTermCapGains +
+      args.metrics.income.longTermCapGains +
+      otherOrdinary -
+      args.metrics.income.capitalLossDeduction,
   );
   const magiOverThreshold = Math.max(
     0,
