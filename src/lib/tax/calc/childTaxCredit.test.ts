@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { childTaxCredit } from "~/lib/config/taxPage/rowMetrics";
 import { calculateScenario } from "~/lib/tax/api/calculateScenario";
 import { childAndOtherDependentCredit, phaseOutCredit } from "~/lib/tax/calc/childTaxCredit";
 import { evaluateTaxScenario } from "~/lib/tax/calc/taxEvaluation";
@@ -63,5 +64,28 @@ describe("child tax credit phaseout in evaluation", () => {
     expect(result.ok).toBe(true);
     if (!result.ok) return;
     expect(result.value.federalCreditsApplied).toBe(4_400);
+  });
+
+  it("matches the form helper to evaluation AGI for self-employment MAGI", () => {
+    const taxData = getTaxYearConfig(2026)!;
+    const form = taxFormDataFromParts({
+      taxYear: 2026,
+      filingStatus: "single",
+      qualifyingChildren: 1,
+      incomeRows: incomeSourcesToRows([
+        newIncomeSource({
+          kind: "income-ordinary-selfEmployment-selfEmployment-spouse1",
+          amount: 210_000,
+          label: "1099",
+        }),
+      ]),
+      pretaxRows: [],
+      useItemizedDeductions: false,
+      deductionRows: [],
+      creditRows: [],
+    });
+    const ctx = evaluateTaxScenario(form.rows, taxData, "single");
+    expect(childTaxCredit(form.rows, taxData, "single")).toBe(ctx.totalCredits);
+    expect(ctx.totalCredits).toBe(2_200);
   });
 });

@@ -1,7 +1,7 @@
 import type { TaxFormRow } from "~/lib/tax/form/types";
 import { FilingStatus, TaxYearConfig } from "~/lib/tax/data/types";
 import { childAndOtherDependentCredit } from "~/lib/tax/calc/childTaxCredit";
-import type { TaxEvaluationContext } from "~/lib/tax/calc/taxEvaluation";
+import { evaluateTaxScenario, type TaxEvaluationContext } from "~/lib/tax/calc/taxEvaluation";
 import { buildScenarioMetrics } from "~/lib/tax/calc/scenarioMetrics";
 
 export const wageIncomeSpouse1 = (inputs: TaxFormRow[]) => buildScenarioMetrics(inputs).income.wagesSpouse1;
@@ -29,12 +29,16 @@ export const childTaxCredit = (
 ) => {
     const metrics = buildScenarioMetrics(inputs);
     const status = filingStatus ?? metrics.filingStatus;
+    // Prefer the evaluation AGI (after ½ SE and capital-loss offset). Fallback evaluates once.
+    const magi =
+        context?.adjustedGrossIncome ??
+        evaluateTaxScenario(inputs, taxData, status, metrics).adjustedGrossIncome;
     return childAndOtherDependentCredit({
         qualifyingChildren: metrics.qualifyingChildren,
         otherDependents: metrics.otherDependents,
         childCreditPer: taxData.federalTaxCreditDefaults.childTaxCredit ?? 0,
         otherDependentCreditPer: taxData.federalTaxCreditDefaults.creditForOtherDependents ?? 0,
-        magi: context?.adjustedGrossIncome ?? Math.max(0, metrics.income.total - metrics.pretax.all),
+        magi,
         filingStatus: status,
         phaseoutThreshold: taxData.childTaxCreditPhaseout,
     });
