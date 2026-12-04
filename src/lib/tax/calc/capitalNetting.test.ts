@@ -126,5 +126,6 @@ describe("capital loss in tax evaluation", () => {
     expect(result.value.grossIncome).toBe(50_000);
     expect(result.value.adjustedGrossIncome).toBe(47_000);
     expect(result.value.taxableIncome).toBe(30_900);
+    expect(result.value.unusedCapitalLoss).toBe(7_000);
   });
 });

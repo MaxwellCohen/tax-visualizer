@@ -23,6 +23,8 @@ export type ScenarioSummary = {
   stateIncomeTax: number;
   /** Form 8960-style 3.8% surtax. Included in totalTax and take-home; not in federalIncomeTax. */
   netInvestmentIncomeTax: number;
+  /** Net capital loss beyond this year's ordinary-income offset; enter as next year's `lossCarryforward`. */
+  unusedCapitalLoss: number;
   stateTaxableIncome: number;
   payrollTaxes: {
     socialSecurity: number;
@@ -112,6 +114,7 @@ function summarizeScenario(input: ScenarioInput): ScenarioSummary {
     federalCreditsApplied: round2(v("federalTaxCreditsApplied")),
     stateIncomeTax: round2(stateIncomeTax),
     netInvestmentIncomeTax: round2(netInvestmentIncomeTax),
+    unusedCapitalLoss: round2(v("unusedCapitalLoss")),
     stateTaxableIncome: round2(v("stateTaxableIncome")),
     payrollTaxes: {
       socialSecurity: round2(socialSecurity),
