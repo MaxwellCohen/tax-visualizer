@@ -2,7 +2,7 @@
 
 export const MODELED = [
   "Federal ordinary income tax brackets for supported filing statuses and tax years.",
-  "Long-term capital gains and qualified dividends using 0% / 15% / 20% bands stacked on ordinary taxable income.",
+  "Long-term capital gains and qualified dividends using 0% / 15% / 20% bands stacked on ordinary taxable income. Short-term and long-term capital losses (entered as negative amounts) net against gains; a leftover net loss offsets other ordinary income up to $3,000 ($1,500 if married filing separately).",
   "Employee payroll taxes on W-2 wages, including Social Security wage-base limits and Additional Medicare thresholds.",
   "Self-employment tax on Schedule C–style income, with the deductible half of SE tax.",
   "Nonrefundable federal credits entered by the user (or child/other-dependent defaults), capped against income tax — no phaseouts.",
@@ -15,7 +15,7 @@ export const OMITTED = [
   "Local and city income taxes, state credits and phaseouts, state-specific income adjustments and itemized deductions, and special regimes such as Washington’s capital gains tax.",
   "Credit phaseouts, refundable credit excess, AMT, qualified business income (section 199A), and other specialized regimes.",
   "Employer-side payroll taxes and full W-4 / state withholding worksheets (see the simplified paycheck estimator on Withholding).",
-  "Collectibles gains, unrecaptured section 1250 gain, and other special capital-gain rates.",
+  "Capital-loss carryforwards, collectibles gains, unrecaptured section 1250 gain, and other special capital-gain rates.",
 ];
 
 export const ASSUMPTIONS = [

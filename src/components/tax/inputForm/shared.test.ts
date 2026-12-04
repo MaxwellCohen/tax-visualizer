@@ -9,11 +9,11 @@ describe("parseCurrencyInput", () => {
     expect(parseCurrencyInput(" 80 000 ")).toBe(80_000);
   });
 
-  it("keeps plain numbers and treats blanks and negatives as zero", () => {
+  it("keeps plain numbers, signed losses, and treats blanks as zero", () => {
     expect(parseCurrencyInput("90000")).toBe(90_000);
+    expect(parseCurrencyInput("-5,000")).toBe(-5_000);
     expect(parseCurrencyInput("")).toBe(0);
     expect(parseCurrencyInput("$")).toBe(0);
-    expect(parseCurrencyInput("-5")).toBe(0);
     expect(parseCurrencyInput("abc")).toBe(0);
   });
 });

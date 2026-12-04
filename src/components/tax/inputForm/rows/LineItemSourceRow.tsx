@@ -129,6 +129,7 @@ export function LineItemSourceRow(props: LineItemSourceRowProps) {
           />
           <LineItemAmountCell
             value={amount()}
+            kind={kind()}
             amountError={amountError}
             errorId={`amount-error-${props.rowId}`}
             onAmountChange={(n) => {

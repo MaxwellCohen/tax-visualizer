@@ -75,6 +75,30 @@ export function makeEndingNodesConfig(_taxData: TaxYearConfig, _filingStatus: Fi
             },
         },
         {
+            id: "capitalLossDeduction",
+            chartRole: "deduction",
+            labels: { default: "Capital loss deduction", compact: "Capital loss", summary: "Capital loss deduction" },
+            description: "Net capital loss deducted from other ordinary income, capped at $3,000 ($1,500 if married filing separately). Unused loss is not carried forward.",
+            calculate: (_inputs, _taxData, _filingStatus, context) => context.metrics.income.capitalLossDeduction,
+            summary: {
+                displayOrder: 2.5,
+                format: "currency",
+                hideWhenZero: true,
+            },
+        },
+        {
+            id: "unusedCapitalLoss",
+            chartRole: "deduction",
+            labels: { default: "Unused capital loss", compact: "Unused loss", summary: "Unused capital loss" },
+            description: "Net capital loss beyond this year's ordinary-income offset. Carryforwards are not modeled.",
+            calculate: (_inputs, _taxData, _filingStatus, context) => context.metrics.income.unusedCapitalLoss,
+            summary: {
+                displayOrder: 2.6,
+                format: "currency",
+                hideWhenZero: true,
+            },
+        },
+        {
             id: "netInvestmentIncomeTax",
             chartRole: "tax",
             chartStyle: { fill: "var(--color-chart-tax)", stroke: "var(--color-sankey-link-tax)" },

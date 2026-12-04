@@ -100,10 +100,10 @@ export function getOpenApiDocument() {
             lineItems: {
               type: "object",
               description:
-                "Map of line-item id or alias → annual USD amount. See GET /api/years for all ids.",
+                "Map of line-item id or alias → annual USD. Short-term and long-term capital gain rows may be negative (net losses). Other amounts must be ≥ 0. See GET /api/years for ids.",
               propertyNames: { type: "string" },
-              additionalProperties: { type: "number", minimum: 0 },
-              examples: [{ wages: 90000, "401k": 10000 }],
+              additionalProperties: { type: "number" },
+              examples: [{ wages: 90000, "401k": 10000, ltcg: -5000 }],
               "x-aliases": LINE_ITEM_ALIASES,
             },
           },

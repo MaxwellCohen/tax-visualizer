@@ -8,6 +8,7 @@ import type {
   TaxFormPretaxRow,
   TaxFormRow,
 } from "~/lib/tax/form/types";
+import { netCapitalGains } from "~/lib/tax/calc/capitalNetting";
 import {
   applyHsaHouseholdCap,
   applyPretaxCompensationCaps,
@@ -50,9 +51,14 @@ export type ScenarioMetrics = {
     selfEmploymentSpouse1: number;
     selfEmploymentSpouse2: number;
     selfEmployment: number;
+    /** Non-capital ordinary income plus short-term character net capital gains. */
     ordinary: number;
     shortTermCapGains: number;
     longTermCapGains: number;
+    /** Net capital loss deducted from other ordinary income (≤ $3,000 / $1,500 MFS). */
+    capitalLossDeduction: number;
+    /** Net capital loss beyond the annual ordinary-income offset. */
+    unusedCapitalLoss: number;
     total: number;
   };
   pretax: {
@@ -225,9 +231,13 @@ export function buildScenarioMetrics(rows: TaxFormRow[]): ScenarioMetrics {
   const seSpouse1 = selfEmploymentSpouse1FromRows(rows);
   const seSpouse2 = selfEmploymentSpouse2FromRows(rows);
   const pretaxRows = cappedPretaxRows(rows, taxYear, filingStatus);
-  const ordinary = findScenarioAmountById(rows, "income-ordinary");
+  const rawShortTerm = findScenarioAmountById(rows, "income-ordinary-shortTermCapGains");
+  const rawLongTerm = findScenarioAmountById(rows, "income-longTermCapGains");
+  const nonCapitalOrdinary = findScenarioAmountById(rows, "income-ordinary") - rawShortTerm;
+  const capital = netCapitalGains(rawShortTerm, rawLongTerm, filingStatus);
+  const ordinary = nonCapitalOrdinary + capital.ordinaryCapitalGains;
+  const longTermCapGains = capital.preferentialCapitalGains;
   const allPretax = findScenarioAmountById(pretaxRows, "input-pretax");
-  const longTermCapGains = findScenarioAmountById(rows, "income-longTermCapGains");
   const deductions = findScenarioAmountById(rows, "deduction-");
 
   const metrics: ScenarioMetrics = {
@@ -252,9 +262,11 @@ export function buildScenarioMetrics(rows: TaxFormRow[]): ScenarioMetrics {
       selfEmploymentSpouse2: seSpouse2,
       selfEmployment: seSpouse1 + seSpouse2,
       ordinary,
-      shortTermCapGains: findScenarioAmountById(rows, "income-ordinary-shortTermCapGains"),
+      shortTermCapGains: capital.ordinaryCapitalGains,
       longTermCapGains,
-      total: ordinary + longTermCapGains,
+      capitalLossDeduction: capital.capitalLossDeduction,
+      unusedCapitalLoss: capital.unusedCapitalLoss,
+      total: ordinary + longTermCapGains - capital.capitalLossDeduction,
     },
     pretax: {
       electiveDeferrals401kFamilyExcludingCatchUp: sumPretaxKinds(pretaxRows, (kind) =>

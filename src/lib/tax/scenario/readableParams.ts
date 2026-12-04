@@ -55,13 +55,13 @@ export function clearedReadableScenarioParams(params: Record<string, unknown>): 
   );
 }
 
-/** Accepts `90000`, `90,000`, `90_000`, `$90000`; returns null for anything else. */
+/** Accepts `90000`, `90,000`, `-5,000`, `90_000`, `$90000`; returns null for anything else. */
 export function parseReadableAmount(raw: string | undefined): number | null {
   if (raw == null) return null;
   const cleaned = raw.trim().replace(/^\$/, "").replace(/[,_]/g, "");
-  if (cleaned === "") return null;
+  if (cleaned === "" || cleaned === "-") return null;
   const value = Number(cleaned);
-  return Number.isFinite(value) && value >= 0 ? value : null;
+  return Number.isFinite(value) ? value : null;
 }
 
 function parseCount(raw: string | undefined): number {

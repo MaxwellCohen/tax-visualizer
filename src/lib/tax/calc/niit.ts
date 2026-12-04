@@ -19,6 +19,7 @@ export function calculateNetInvestmentIncomeTax(args: {
   rules: NiitRules;
 }): NetInvestmentIncomeTax {
   const otherOrdinary = Math.max(0, findScenarioAmountById(args.metrics.rows, "income-ordinary-other"));
+  // Net capital losses wipe the capital-gain piece of NII; the $3k ordinary offset is not NII.
   const netInvestmentIncome = Math.max(
     0,
     args.metrics.income.shortTermCapGains + args.metrics.income.longTermCapGains + otherOrdinary,

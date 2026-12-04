@@ -5,6 +5,7 @@ import { FormFieldValidationMessage } from "~/components/tax/inputForm/controls/
 import { FormStyledSelect } from "~/components/tax/inputForm/controls/FormStyledSelect";
 import {
   inputClass,
+  kindAllowsNegativeAmount,
   pretaxFieldCaptionClass,
   taxInputFormLineItemDetailRowTdClass,
   taxInputFormTableTdActions,
@@ -60,6 +61,7 @@ export function LineItemAmountCell(props: {
   amountError: Accessor<string | undefined>;
   onAmountChange: (n: number) => void;
   errorId?: string;
+  kind?: string;
 }) {
   return (
     <td class={taxInputFormTableTdLabeled} data-label="Amount">
@@ -68,6 +70,7 @@ export function LineItemAmountCell(props: {
           value={props.value}
           onInput={props.onAmountChange}
           onBlur={() => {}}
+          allowNegative={kindAllowsNegativeAmount(props.kind)}
           ariaLabel="Amount"
           error={props.amountError()}
           errorId={props.errorId}

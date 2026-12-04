@@ -62,7 +62,10 @@ describe("readable scenario params", () => {
       qualifyingChildren: 0,
       otherDependents: 0,
       itemize: false,
-      lineItems: { "income-ordinary-shortTermCapGains-shortTermCapGains-spouse1": 500 },
+      lineItems: {
+        "income-longTermCapGains-longTermCapGains-spouse1": -5,
+        "income-ordinary-shortTermCapGains-shortTermCapGains-spouse1": 500,
+      },
     });
   });
 
@@ -71,11 +74,11 @@ describe("readable scenario params", () => {
     expect(parseReadableScenarioParams({ utm_source: "x" }, 2026)).toBeNull();
   });
 
-  it("parseReadableAmount accepts common money formats only", () => {
+  it("parseReadableAmount accepts common money formats and capital losses", () => {
     expect(parseReadableAmount("1,234.5")).toBe(1234.5);
+    expect(parseReadableAmount("-5,000")).toBe(-5_000);
     expect(parseReadableAmount("")).toBeNull();
     expect(parseReadableAmount("1e3x")).toBeNull();
-    expect(parseReadableAmount("-1")).toBeNull();
   });
 
   it("round-trips through scenarioInputToSearchParams", () => {

@@ -262,7 +262,10 @@ export function evaluateTaxScenario(
   const chosenDeduction = metrics.useItemizedDeductions
     ? itemizedDeductions
     : statutoryStandardDeduction;
-  const ordinaryIncomeAfterPretax = Math.max(0, metrics.income.ordinary - metrics.pretax.all);
+  const ordinaryIncomeAfterPretax = Math.max(
+    0,
+    metrics.income.ordinary - metrics.pretax.all - metrics.income.capitalLossDeduction,
+  );
   const longTermCapGains = Math.max(0, metrics.income.longTermCapGains);
   // IRS-style: reduce combined ordinary + LTCG by deductible ½ SE, then std/itemized.
   const afterHalfSe = Math.max(
