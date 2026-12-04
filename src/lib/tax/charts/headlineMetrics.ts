@@ -27,12 +27,14 @@ export function totalModeledTaxes(
 ): number {
   if (!calculatedConfig?.length) return 0;
   const federalIncomeTax = configAmount(calculatedConfig, "federalIncomeTax");
-  // Withholding headlines compare against federal W-4 withholding, so state tax stays out.
-  if (scope === "incomeOnly") return federalIncomeTax;
+  const niit = configAmount(calculatedConfig, "netInvestmentIncomeTax");
+  // Withholding headlines compare against federal W-4 withholding, so state/payroll stay out.
+  // NIIT is included: it is a federal liability that year-end balance should reflect.
+  if (scope === "incomeOnly") return federalIncomeTax + niit;
   return (
     federalIncomeTax +
     configAmount(calculatedConfig, "stateIncomeTax") +
-    configAmount(calculatedConfig, "netInvestmentIncomeTax") +
+    niit +
     configAmount(calculatedConfig, "payrollTax") +
     configAmount(calculatedConfig, "selfEmploymentTax")
   );

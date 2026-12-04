@@ -27,13 +27,12 @@ export function WithholdingHowItWorks() {
         >
           <li>
             Annual federal tax comes from the same modeled income-tax liability as the home
-            visualizer (post-credit). The 3.8% net investment income tax is not part of this
-            paycheck comparison.
+            visualizer (post-credit), plus the 3.8% net investment income tax when it applies.
           </li>
-          <li>Each job&apos;s share = (job wages ÷ total wages) × annual federal tax.</li>
+          <li>Each job&apos;s share = (job wages ÷ total wages) × that annual federal amount.</li>
           <li>Suggested per paycheck = job share ÷ pay periods per year (52 / 26 / 24 / 12).</li>
           <li>
-            Refund or owed compares withholding × pay periods to annual federal tax only after every job has an amount.
+            Refund or owed compares withholding × pay periods to that annual federal amount only after every job has an amount.
           </li>
         </ul>
       </Show>
