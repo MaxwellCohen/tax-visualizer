@@ -61,4 +61,32 @@ describe("headlineMetricsFromCalculatedConfig", () => {
     expect(metrics[0]?.value).toBe(17_980);
     expect(totalModeledTaxes(cc, "incomeOnly")).toBe(17_980);
   });
+
+  it("adds NIIT to the withholding headline and says so", () => {
+    // Single, $250k wages + $40k long-term gains: MAGI is $90k over $200k, so NIIT = 3.8% x $40k.
+    const taxData = getTaxYearConfig(2026)!;
+    const rows = wagesOnlyMfj2026.rows.map((row) =>
+      row.type === "setting" && row.id === "filingStatus"
+        ? { ...row, value: "single" }
+        : row.type === "income"
+          ? { ...row, amount: 250_000 }
+          : row,
+    );
+    const form = {
+      rows: [
+        ...rows,
+        {
+          type: "income",
+          id: "5",
+          kind: "income-longTermCapGains-longTermCapGains-spouse1",
+          label: "",
+          amount: 40_000,
+        },
+      ],
+    } as TaxFormData;
+    const cc = calculateAllConfigValues(form, taxData, "single");
+    const metrics = headlineMetricsFromCalculatedConfig(cc, { taxScope: "incomeOnly" });
+    expect(metrics[0]?.label).toBe("Federal income tax + NIIT");
+    expect(metrics[0]?.value).toBeCloseTo(57_304 + 1_520, 2);
+  });
 });

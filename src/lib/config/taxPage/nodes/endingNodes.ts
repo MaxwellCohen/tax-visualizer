@@ -204,7 +204,7 @@ export function makeEndingNodesConfig(_taxData: TaxYearConfig, _filingStatus: Fi
             chartRole: "rate",
             labels: { default: "Next 1099 dollar", compact: "Next 1099 $", summary: "Next 1099 dollar" },
             description:
-                "Combined tax on the next dollar of spouse-1 self-employment income: federal ordinary income tax, state income tax, and SECA on 92.35¢ of that dollar (Social Security while under the wage base, Medicare, and Additional Medicare when already over the threshold). Hidden when there is no self-employment income.",
+                "Combined tax on the next dollar of spouse-1 self-employment income: SECA on 92.35¢ of that dollar (Social Security while under the wage base, Medicare, and Additional Medicare when already over the threshold), plus federal and state income tax on what is left after deducting half of that SE tax (and, for federal tax, the 20% QBI deduction). Hidden when there is no self-employment income.",
             calculate: (_inputs, _taxData, _filingStatus, context) =>
                 selfEmploymentMarginalFromContext(context),
             summary: {

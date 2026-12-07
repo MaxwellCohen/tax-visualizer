@@ -51,8 +51,9 @@ export type ScenarioSummary = {
      */
     wageMarginalRate: number;
     /**
-     * Combined tax on the next dollar of spouse-1 self-employment income (federal ordinary + state
-     * + SECA on 92.35% of that dollar). 0 when there is no self-employment income.
+     * Combined tax on the next dollar of spouse-1 self-employment income: SECA on 92.35% of that
+     * dollar, plus federal and state income tax net of the half-SE-tax deduction (and, federally,
+     * the 20% QBI deduction). 0 when there is no self-employment income.
      */
     selfEmploymentMarginalRate: number;
   };

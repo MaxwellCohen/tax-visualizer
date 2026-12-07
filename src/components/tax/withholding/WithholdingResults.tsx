@@ -72,6 +72,11 @@ export function WithholdingResults(props: WithholdingResultsProps) {
     );
   });
 
+  const hasNiit = createMemo(
+    () =>
+      (props.calculatedConfig()?.find((item) => item.id === "netInvestmentIncomeTax")?.computedValue ?? 0) > 0,
+  );
+
   return (
     <section class="rounded-xl border border-border bg-surface p-5 shadow-card">
       <CollapsibleBlock title="Withholding estimate" bodyClass="mt-4 space-y-4">
@@ -88,7 +93,7 @@ export function WithholdingResults(props: WithholdingResultsProps) {
               <WithholdingHowItWorks />
               <div class="grid gap-3 md:grid-cols-2 lg:grid-cols-4">
                 <TaxSummaryMetric
-                  label="Annual federal income tax"
+                  label={hasNiit() ? "Annual federal income tax + NIIT" : "Annual federal income tax"}
                   value={data().annualFederalLiability}
                   format="currency"
                 />
@@ -156,7 +161,7 @@ export function WithholdingResults(props: WithholdingResultsProps) {
               <Show when={data().estimatedBalance !== null}>
                 <p class="text-xs leading-relaxed text-muted-foreground">
                   Household total compares summed job withholding to modeled annual federal income
-                  tax. Does not model W-4 stacking, refund timing, or state tax.
+                  tax (plus net investment income tax when it applies). Does not model W-4 stacking, refund timing, or state tax.
                 </p>
               </Show>
             </>

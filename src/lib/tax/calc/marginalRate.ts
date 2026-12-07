@@ -118,21 +118,24 @@ export function wageMarginalFromContext(context: TaxEvaluationContext): number {
 }
 
 /**
- * Combined tax on the next dollar of spouse-1 self-employment income: federal ordinary income tax,
- * state income tax, and SECA on 92.35% of that dollar (Social Security while under the combined
- * wage base, Medicare, and Additional Medicare when household Medicare compensation is already
- * over the threshold). QBI and the deductible half of SE tax are not re-solved for this rate.
+ * Combined tax on the next dollar of spouse-1 self-employment income: SECA on 92.35% of that
+ * dollar (Social Security while under the combined wage base, Medicare, and Additional Medicare
+ * when household Medicare compensation is already over the threshold), plus federal and state
+ * income tax on what the dollar adds to taxable income. Half of the added SE tax is deducted
+ * above the line, and the simplified QBI deduction removes 20% of the rest for federal tax.
  */
 export function selfEmploymentMarginalFromContext(context: TaxEvaluationContext): number {
   if (context.metrics.income.selfEmployment <= 0) return 0;
   const { payroll } = context.taxData;
   const factor = payroll.selfEmploymentNetEarningsFactor;
-  const federal = ordinaryMarginalFromContext(context).rate;
-  const state = stateMarginalFromContext(context);
-  const seNetSpouse1 =
-    Math.max(0, context.metrics.income.selfEmploymentSpouse1) * factor;
+  // Mirrors selfEmploymentTaxForSpouse: only joint returns split SE income by spouse.
+  const selfEmploymentOnSpouse1Base =
+    context.filingStatus === "marriedJoint"
+      ? context.metrics.income.selfEmploymentSpouse1
+      : context.metrics.income.selfEmployment;
   const combinedSsBase =
-    context.metrics.income.ficaWagesSpouse1 + seNetSpouse1;
+    Math.max(0, context.metrics.income.ficaWagesSpouse1) +
+    Math.max(0, selfEmploymentOnSpouse1Base) * factor;
   const ss =
     combinedSsBase < payroll.socialSecurityWageBase
       ? payroll.selfEmploymentSocialSecurityRate * factor
@@ -142,5 +145,10 @@ export function selfEmploymentMarginalFromContext(context: TaxEvaluationContext)
     householdMedicareCompensation(context) >= payroll.additionalMedicareThreshold[context.filingStatus]
       ? payroll.additionalMedicareRate * factor
       : 0;
+  // Additional Medicare is not part of the deductible half of SE tax.
+  const agiPerDollar = 1 - (ss + medicare) / 2;
+  // Either QBI limit (20% of QBI, or 20% of ordinary taxable income) grows by 20% of the added AGI.
+  const federal = ordinaryMarginalFromContext(context).rate * agiPerDollar * 0.8;
+  const state = stateMarginalFromContext(context) * agiPerDollar;
   return federal + state + ss + medicare + additionalMedicare;
 }

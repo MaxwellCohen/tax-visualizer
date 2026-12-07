@@ -50,6 +50,7 @@ export function headlineMetricsFromCalculatedConfig(
   const federalTax = calculatedConfig.find(c => c.id === "federalIncomeTax");
   const metrics: HeadlineMetric[] = [];
   const taxTotal = totalModeledTaxes(calculatedConfig, taxScope);
+  const niit = configAmount(calculatedConfig, "netInvestmentIncomeTax");
   if (taxTotal > 0) {
     const allTaxesLabel =
       configAmount(calculatedConfig, "stateIncomeTax") > 0
@@ -58,7 +59,9 @@ export function headlineMetricsFromCalculatedConfig(
     const label =
       taxScope === "allTaxes"
         ? allTaxesLabel
-        : (federalTax?.labels.summary ?? federalTax?.labels.default ?? "Federal income tax");
+        : niit > 0
+          ? "Federal income tax + NIIT"
+          : (federalTax?.labels.summary ?? federalTax?.labels.default ?? "Federal income tax");
     metrics.push({
       label,
       value: taxTotal,

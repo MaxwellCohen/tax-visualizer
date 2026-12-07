@@ -8,7 +8,8 @@ export function WithholdingHowItWorks() {
   return (
     <div class="rounded-lg border border-border-subtle bg-surface-alt p-3">
       <p class="text-xs leading-relaxed text-muted-foreground">
-        Suggested per-paycheck amounts split annual federal income tax across your W-2 jobs by
+        Suggested per-paycheck amounts split annual federal income tax (plus any net investment
+        income tax) across your W-2 jobs by
         wage share, then divide by pay periods. Not a W-4 worksheet.
       </p>
       <button

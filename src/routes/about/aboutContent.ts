@@ -44,7 +44,7 @@ export const GLOSSARY = [
   {
     term: "Next 1099 dollar",
     definition:
-      "Combined tax on one more dollar of spouse-1 self-employment income: federal ordinary income tax, state income tax, and SECA on 92.35¢ of that dollar (Social Security while under the wage base, Medicare, and Additional Medicare when already over the threshold).",
+      "Combined tax on one more dollar of spouse-1 self-employment income: SECA on 92.35¢ of that dollar (Social Security while under the wage base, Medicare, and Additional Medicare when already over the threshold), plus federal and state income tax on what is left after deducting half of that SE tax (and, for federal tax, the 20% QBI deduction).",
   },
   {
     term: "Effective tax rate",
