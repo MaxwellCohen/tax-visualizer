@@ -7,6 +7,7 @@ import {
     retirementSavingsContributions,
     otherCredit,
 } from "../rowMetrics";
+import { applySaversCreditPhaseout } from "~/lib/tax/calc/saversCredit";
 import { nonNegativeValidator, makeCreditsCappedValidator } from "../inputValidators";
 import { getCreditsSankeyRow } from "../sankey/sankeyLayout.helpers";
 
@@ -55,10 +56,10 @@ export function makeCreditInputsConfig(_taxData: TaxYearConfig, _filingStatus: F
             chartStyle: { fill: "var(--color-chart-credit)", stroke: "var(--color-sankey-link-credits)" },
             labels: { default: "Retirement Savings Contributions (Saver's Credit)", compact: "Saver's Credit" },
             description:
-                "Retirement savings contributions credit amount you enter for this return (nonrefundable saver's credit)",
+                "Retirement savings contributions credit (Form 8880). Enter the credit you claim; AGI rate tiers cap it (50% / 20% / 10% / 0%). From tax year 2027 this credit only covers ABLE account contributions; retirement contributions get the Saver's Match, which is deposited into the account and does not reduce tax (not modeled).",
             kindDetail: {
                 limitNote:
-                    "Maximum entry matches the per-tax-year credit cap used for validation (typically $2,000); IRS rate tiers by AGI are not modeled",
+                    "Capped by Form 8880 AGI tiers (rate × $2,000 / $4,000 joint contribution base). Entered amounts above the tier maximum are reduced; AGI above the 10% band zeros the credit.",
             },
             input: {
                 category: "credit",
@@ -68,7 +69,13 @@ export function makeCreditInputsConfig(_taxData: TaxYearConfig, _filingStatus: F
                 getLimit: (yearValues) => yearValues.caps.credits["retirementSavingsContributions"] ?? 2000,
                 validate: makeCreditsCappedValidator("retirementSavingsContributions", 2000),
             },
-            calculate: retirementSavingsContributions,
+            calculate: (inputs, taxData, filingStatus, context) =>
+                applySaversCreditPhaseout({
+                    enteredCredit: retirementSavingsContributions(inputs),
+                    agi: context.adjustedGrossIncome,
+                    filingStatus,
+                    phaseout: taxData.saversCreditPhaseout,
+                }),
             sankey: {
                 node: creditSankeyNode,
             },

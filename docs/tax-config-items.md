@@ -177,6 +177,7 @@ Link values for this chain are owned by the `pretaxDeductions` item in `incomeNo
 | mekkoPayrollTaxFromShield | — | Y | — | — | 1 | — | — |
 | mekkoSelfEmploymentTaxDeduction | — | Y | — | — | 2 | — | — |
 | mekkoDeductionShieldNet | — | Y | — | — | 3 | — | — |
+| mekkoQualifiedBusinessIncomeDeduction | — | Y | — | — | 4 | — | — |
 
 **Implementation note:** [`buildMekkoFromConfig`](../src/lib/tax/charts/buildMekko.ts) filters with `i.mekko?.row`, which treats **`mekko.row === 0` as falsy**, so the **pre-tax deferrals** band may be omitted when deferrals are positive. Consider changing the filter to `i.mekko != null && Number.isFinite(i.mekko.row)` if that band should appear.
 
@@ -244,6 +245,7 @@ For each federal **ordinary** bracket index `i` (from `taxData.federalBrackets[f
 | ordinaryBracketRoom | — | Y | — | — | — | Y | Ordinary income still taxed at that rate (hidden in the top bracket) |
 | stateMarginalRate | — | Y | — | — | — | Y | State rate on the next dollar of state taxable income |
 | wageMarginalRate | — | Y | — | — | — | Y | Combined next-dollar rate on spouse-1 W-2 wages |
+| selfEmploymentMarginalRate | — | Y | — | — | — | Y | Combined next-dollar rate on spouse-1 self-employment income |
 
 ---
 

@@ -8,7 +8,8 @@ export function WithholdingHowItWorks() {
   return (
     <div class="rounded-lg border border-border-subtle bg-surface-alt p-3">
       <p class="text-xs leading-relaxed text-muted-foreground">
-        Suggested per-paycheck amounts split annual federal income tax across your W-2 jobs by
+        Suggested per-paycheck amounts split annual federal income tax (plus any net investment
+        income tax) across your W-2 jobs by
         wage share, then divide by pay periods. Not a W-4 worksheet.
       </p>
       <button
@@ -27,13 +28,12 @@ export function WithholdingHowItWorks() {
         >
           <li>
             Annual federal tax comes from the same modeled income-tax liability as the home
-            visualizer (post-credit). The 3.8% net investment income tax is not part of this
-            paycheck comparison.
+            visualizer (post-credit), plus the 3.8% net investment income tax when it applies.
           </li>
-          <li>Each job&apos;s share = (job wages ÷ total wages) × annual federal tax.</li>
+          <li>Each job&apos;s share = (job wages ÷ total wages) × that annual federal amount.</li>
           <li>Suggested per paycheck = job share ÷ pay periods per year (52 / 26 / 24 / 12).</li>
           <li>
-            Refund or owed compares withholding × pay periods to annual federal tax only after every job has an amount.
+            Refund or owed compares withholding × pay periods to that annual federal amount only after every job has an amount.
           </li>
         </ul>
       </Show>

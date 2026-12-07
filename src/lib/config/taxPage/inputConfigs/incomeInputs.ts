@@ -44,7 +44,7 @@ export function makeIncomeInputsConfig(_taxData: TaxYearConfig, _filingStatus: F
             taxTreatment: "shortTermCapGains",
             kindDetail: {
                 modelingNote:
-                    "Net short-term and long-term results cancel first. A leftover net capital loss offsets other ordinary income up to $3,000 ($1,500 if married filing separately). Unused loss is not carried forward.",
+                    "Net short-term and long-term results cancel first. A leftover net capital loss offsets other ordinary income up to $3,000 ($1,500 if married filing separately). Unused loss is shown as next year's starting carryforward.",
             },
             input: { 
                 category: "income",
@@ -80,7 +80,7 @@ export function makeIncomeInputsConfig(_taxData: TaxYearConfig, _filingStatus: F
             taxTreatment: "longTermCapGains",
             kindDetail: {
                 modelingNote:
-                    "Net short-term and long-term results cancel first. A leftover net capital loss offsets other ordinary income up to $3,000 ($1,500 if married filing separately). Unused loss is not carried forward.",
+                    "Net short-term and long-term results cancel first. A leftover net capital loss offsets other ordinary income up to $3,000 ($1,500 if married filing separately). Unused loss is shown as next year's starting carryforward.",
             },
             input: { 
                 category: "income",
@@ -91,6 +91,29 @@ export function makeIncomeInputsConfig(_taxData: TaxYearConfig, _filingStatus: F
                     { key: "income-longTermCapGains-longTermCapGains-spouse2", labelSingle: "Long-Term Capital Gains (2)", labelJoint: "Long-Term Capital Gains (spouse 2)" },
                 ],
                 validate: capitalGainOrLossValidator,
+            },
+        },
+        {
+            id: "income-capitalLossCarryforward",
+            labels: { default: "Prior-year capital loss carryforward", compact: "Loss carryforward" },
+            description:
+                "Unused net capital loss brought into this year from a prior return. Enter as a positive amount. Applied as a long-term loss before this year's $3,000 / $1,500 ordinary-income offset.",
+            kindDetail: {
+                modelingNote:
+                    "Combined with this year's short-term and long-term results. Character is treated as long-term for this teaching model.",
+            },
+            input: {
+                category: "income",
+                displayOrder: 4.25,
+                inputType: "currency",
+                subcategories: [
+                    {
+                        key: "income-capitalLossCarryforward-priorYear",
+                        labelSingle: "Prior-year capital loss carryforward",
+                        labelJoint: "Prior-year capital loss carryforward",
+                    },
+                ],
+                validate: nonNegativeValidator,
             },
         },
         {

@@ -77,6 +77,13 @@ export type TaxYearConfig = {
   niit: NiitRules;
   /** MAGI phaseout start for the child tax credit and credit for other dependents. */
   childTaxCreditPhaseout: FilingStatusRecord<number>;
+  /** Form 8880 saver's credit AGI rate tiers and contribution limit. */
+  saversCreditPhaseout: {
+    rate50UpTo: FilingStatusRecord<number>;
+    rate20UpTo: FilingStatusRecord<number>;
+    rate10UpTo: FilingStatusRecord<number>;
+    contributionLimit: FilingStatusRecord<number>;
+  };
   status?: "final" | "planning";
 };
 

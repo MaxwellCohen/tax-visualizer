@@ -168,7 +168,7 @@ export function createMcpServer({ llmsTxt, origin }: McpServerOptions): McpServe
     {
       title: "Estimate federal withholding",
       description:
-        `Suggest federal income tax withholding per paycheck for each W-2 job in a scenario, and (if withheld per paycheck is given) the estimated year-end refund (positive) or balance due (negative). Jobs follow wage line items in order: "wages", then "wages2". Federal only; state tax is not withheld here. ${SCOPE}`,
+        `Suggest federal income tax withholding per paycheck for each W-2 job in a scenario, and (if withheld per paycheck is given) the estimated year-end refund (positive) or balance due (negative). Targets modeled federal income tax plus net investment income tax. Jobs follow wage line items in order: "wages", then "wages2". Federal only; state tax is not withheld here. ${SCOPE}`,
       inputSchema: {
         ...scenarioShape,
         jobs: z
@@ -190,7 +190,9 @@ export function createMcpServer({ llmsTxt, origin }: McpServerOptions): McpServe
       if (!result.ok) return fail(result.errors);
       const wageJobs = deriveWageJobsFromTaxInput(scenarioInputToTaxFormData(validated.value));
       if (wageJobs.length === 0) return fail(["No W-2 wage line items (wages, wages2) in this scenario."]);
-      const estimate = computeWithholdingEstimate(result.value.federalIncomeTax, wageJobs, {
+      const federalTarget =
+        result.value.federalIncomeTax + result.value.netInvestmentIncomeTax;
+      const estimate = computeWithholdingEstimate(federalTarget, wageJobs, {
         jobs: wageJobs.map((job, i) => ({
           incomeRowId: job.incomeRowId,
           payFrequency: jobs[i]?.payFrequency ?? "biweekly",

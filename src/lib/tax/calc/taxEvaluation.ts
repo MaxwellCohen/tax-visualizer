@@ -8,6 +8,7 @@ import type { TaxFormRow } from "~/lib/tax/form/types";
 import { childAndOtherDependentCredit } from "~/lib/tax/calc/childTaxCredit";
 import { calculateNetInvestmentIncomeTax } from "~/lib/tax/calc/niit";
 import { qualifiedBusinessIncomeDeduction } from "~/lib/tax/calc/qbi";
+import { applySaversCreditPhaseout } from "~/lib/tax/calc/saversCredit";
 import { buildScenarioMetrics, type ScenarioMetrics } from "~/lib/tax/calc/scenarioMetrics";
 import { calculateStateIncomeTax, type StateIncomeTaxResult } from "~/lib/tax/calc/stateIncomeTax";
 
@@ -304,11 +305,14 @@ export function evaluateTaxScenario(
     filingStatus,
     phaseoutThreshold: taxData.childTaxCreditPhaseout,
   });
+  const saversCredit = applySaversCreditPhaseout({
+    enteredCredit: metrics.credits.retirementSavingsContributions,
+    agi: afterHalfSe,
+    filingStatus,
+    phaseout: taxData.saversCreditPhaseout,
+  });
   const totalCredits =
-    dependentCredits +
-    metrics.credits.education +
-    metrics.credits.retirementSavingsContributions +
-    metrics.credits.other;
+    dependentCredits + metrics.credits.education + saversCredit + metrics.credits.other;
   const taxBuckets = calculateTaxBucketsFromEvaluation({
     taxData,
     filingStatus,

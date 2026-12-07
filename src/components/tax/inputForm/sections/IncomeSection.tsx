@@ -15,7 +15,11 @@ export function IncomeSection() {
 
   const incomeTotal = createMemo(() =>
     taxInput()
-      .rows.filter((r): r is TaxFormIncomeRow => r.type === "income")
+      // A prior-year loss carryforward is entered as a positive amount but is not income.
+      .rows.filter(
+        (r): r is TaxFormIncomeRow =>
+          r.type === "income" && !r.kind.includes("capitalLossCarryforward"),
+      )
       .reduce((sum, s) => {
         const n = s.amount;
         return sum + (Number.isFinite(n) ? n : 0);
